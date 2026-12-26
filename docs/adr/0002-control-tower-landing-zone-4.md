@@ -1,6 +1,6 @@
 # 0002. Control Tower landing zone 4.0, integrations opt-in
 
-Date: 2026-12-26. Status: accepted, not yet deployed.
+Date: 2026-12-26. Status: accepted. Deployed with every integration off.
 
 ## Context
 
@@ -24,4 +24,4 @@ Control Tower itself has no charge; the services it turns on do, mostly AWS Conf
 
 - With Config on, cost follows the number of changes in the governed accounts and regions. Govern few regions.
 - Accounts that already have Config recorders need work before enrollment. The [first deployment](../runbooks/first-deployment.md) checks for them.
-- The manifest passed validation against the JSON schema AWS publishes for 4.0. No landing zone has been created with it.
+- The manifest passed validation against the JSON schema AWS publishes for 4.0. A landing zone was created with every integration off. The set in `examples/organization` was never applied.

@@ -1,6 +1,6 @@
 # 0012. Control Tower and AFT without AWS Config
 
-Date: 2026-12-26. Status: accepted, not yet deployed.
+Date: 2026-12-26. Status: accepted. The landing zone is deployed, AFT is not.
 
 ## Context
 
@@ -30,6 +30,7 @@ None of the AFT texts names a landing zone without Config. That the two fit toge
 
 ## Consequences
 
+- **First result, 2026-12-26**: AWS created the landing zone with every integration off, without moving the audit account, and enabled the control on `Nonprod`. This does not show that AFT accepts it.
 - No detective controls, OU baselines, Control Tower backup, managed Identity Center or drift notifications by SNS. The security defaults come from `modules/account-baseline` instead.
 - AFT takes an existing account into a controls-only OU only if it has no baseline and AFT can assume its role `AWSControlTowerExecution`. Only new accounts are planned.
 - **If AFT refuses this landing zone**, the way out is to turn Config on, with its cost and the work listed above. Stop and decide then. The accounts and OUs would still be used.

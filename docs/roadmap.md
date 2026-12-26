@@ -9,8 +9,8 @@ In order. Each item says what finishes it.
 3. **[Sandbox account](../sandbox/README.md)** in its own OU. Done: the account has its limits and its baseline.
 4. **First lab** in us-east-1, with probes. Done: the results match `expected`, and the lab was destroyed. Left: compare the bill with the estimate.
 5. **Chile check**: opted in, with zones and missing services listed. Left: latency, NAT gateway, then the lab there. Done when [regions](regions.md) has measured numbers.
-6. **[Core](../core/README.md)**: OUs with guardrails, the log archive and AFT management accounts, and roles. Planned, not applied.
-7. **Landing zone 4.0** without AWS Config, in the same folder. Planned, not applied.
+6. **[Core](../core/README.md)**: OUs with guardrails, the log archive and AFT management accounts, and roles. Done.
+7. **Landing zone 4.0** without AWS Config, in the same folder. Done: active, without drift.
 8. **AFT**, with one test account from request to baseline. Also decides whether [ADR 0012](adr/0012-control-tower-without-config.md) holds.
 
 ## Then: a complete network
@@ -33,4 +33,4 @@ In order. Each item says what finishes it.
 
 ## Open decisions
 
-- Whether to turn off the trusted access of AWS Config before the landing zone. See [core](../core/README.md#order).
+- What to do if AFT refuses a landing zone without Config. See [ADR 0012](adr/0012-control-tower-without-config.md).

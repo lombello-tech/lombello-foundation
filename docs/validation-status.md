@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: its OU, account and baseline. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
+Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts and the landing zone. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -27,17 +27,19 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: it
 | The sandbox baseline, with Chile turned on | Applied, 16 resources; settings read back in the three regions; the next plan has no changes. Opting in took two and a half minutes |
 | Routes and isolation with real IPv4 traffic | First lab, us-east-1: 87 resources created in 4 minutes. Prod and nonprod do not reach each other, both reach shared, IPv6 egress works, IPv4 egress and IMDSv1 do not. 15 of 15 tests as `expected` in the last five of six rounds |
 | What the organization already has | Read-only inventory: accounts, policies, Config, GuardDuty, Inspector, trails, budgets, and leftovers of an old landing zone. Chile only in the sandbox; anomaly monitors not read |
-| `core/` can be planned | Read-only plans with real accounts and example e-mails: 20 to add, 3 to import, 3 to change (tags), 0 to destroy; and 2 to add for the landing zone, with an example OU. Not applied |
+| `core/organization`: OUs, limits, two accounts and roles | Applied: 20 added, 3 imported, 3 changed, 0 destroyed. The next plan has no changes |
+| Limits in the log archive and AFT management accounts | Dry runs in us-east-1 and sa-east-1: refused without IMDSv2 by the OU policy, accepted with it. Inspector is off in both |
+| Landing zone 4.0 without Config | Created in 13 minutes: active, no drift, no baselines. The control on `Nonprod` is enabled. Policies on the root and the existing organization trail stayed |
+| Trusted access for Config turned off | Done before the landing zone. The delegated administrator had to be removed first. Minutes later, two of the three organization aggregators already failed to update, as expected. Turning it back on is not tested |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
 
 ## Not checked
 
 | What | How to check |
 | --- | --- |
-| Applying `core/organization` | Step 2 of the [first deployment](runbooks/first-deployment.md) |
-| Creating a landing zone 4.0 without Config | Step 3 of the same page |
-| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5. No plan yet, because its accounts do not exist |
-| The audit account outside the OU of the log archive, with Config off | The same steps |
+| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5 of the [first deployment](runbooks/first-deployment.md). Not planned yet |
+| AFT with the audit account outside the OU of the log archive. The landing zone was created that way | The same steps |
+| The region limit in the new accounts, and the limits of `Nonprod` | The test account. The role used in the checks is exempt from the region limit, and `Nonprod` is empty |
 | AFT 1.25.0 without a VPC, end to end | One test account |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
