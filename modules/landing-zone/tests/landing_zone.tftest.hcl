@@ -28,7 +28,7 @@ run "the_order_of_regions_does_not_matter" {
   command = plan
   assert {
     condition     = jsondecode(output.manifest_json).governedRegions == ["sa-east-1", "us-east-1"]
-    error_message = "AWS returns the regions sorted. Another order shows a change in every plan."
+    error_message = "AWS returned the regions sorted. Another order showed a change in every plan."
   }
 }
 
