@@ -1,4 +1,5 @@
-# Management account: landing zone, guardrails and people.
+# Management account: landing zone with AWS Config, guardrails and people.
+# The variant without Config, which this project chose for itself, is in core/.
 # Every ID is an example. Read docs/runbooks/first-deployment.md first.
 
 provider "aws" {
@@ -41,8 +42,8 @@ module "landing_zone" {
   governed_regions = ["us-east-1", "sa-east-1"]
 
   integrations = {
-    # Config is the one recurring charge here. Without it, AFT needs
-    # account_vending_method organizations and controls-only OUs.
+    # Config is the one recurring charge here. Without it, OUs have controls and
+    # no baseline: see docs/adr/0012-control-tower-without-config.md.
     config              = { account_id = var.audit_account_id, retention_days = 90 }
     centralized_logging = { account_id = var.log_archive_account_id, retention_days = 90 }
     security_roles      = { account_id = var.audit_account_id }

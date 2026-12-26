@@ -1,0 +1,42 @@
+# Core
+
+The permanent part of the organization: the accounts, OUs and roles that Control Tower and AFT need, and the landing zone. AWS Config stays off. [ADR 0012](../docs/adr/0012-control-tower-without-config.md) says why, and what is not proven.
+
+| Folder | Creates |
+| --- | --- |
+| `organization/` | OUs `Security`, `AFT` and `Nonprod` with their limits; the log archive and AFT management accounts; the roles of Control Tower; one role in the audit account |
+| `landing-zone/` | Landing zone 4.0 with every integration off, and one control on each workload OU |
+
+Both run in the management account. **Nothing here has been applied yet.**
+
+Neither folder has a fixed charge. The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
+
+## Before you start
+
+- **Accounts cannot be deleted.** Closing one takes 90 days, and its e-mail is lost. Terraform refuses to destroy them.
+- **E-mails**: two that were never used by another AWS account, and that you can read. An alias works.
+- **Audit account**: an existing account that the management account can enter. This is the only change in it: the role `AWSControlTowerExecution`, with administrator access, trusted by the management account.
+- **State**: create [the bucket](../state/README.md) first, then `backend_override.tf` in both folders.
+- **Values**: put them in `terraform.tfvars`, which Git ignores.
+
+## Order
+
+Each step ends with a plan that a person reads and applies.
+
+1. Look for service roles from an earlier landing zone:
+
+   ```sh
+   aws iam list-roles --path-prefix /service-role/ --profile MANAGEMENT \
+     --query "Roles[?starts_with(RoleName, 'AWSControlTower')].RoleName"
+   ```
+
+   If the three roles of `organization/roles.tf` are there, set `adopt_service_roles = true`. The plan imports them, and shows any difference in who can assume them. Other policies on them stay. If only some are there, import those by hand.
+
+2. In `organization/`, plan and apply.
+3. Check the limits of the new OUs and accounts, as in step 2 of [the sandbox](../sandbox/README.md#order).
+4. AWS says the management account [cannot have trusted access for AWS Config](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html) when a landing zone is created. It does not say whether that also applies with Config off. Turning it off affects an organization aggregator, so decide this one on its own.
+5. In `landing-zone/`, put the output `workload_ou_arns` of step 2 in `terraform.tfvars`. Plan with `manage_landing_zone = false` and read the manifest.
+6. Set `manage_landing_zone = true`, plan and apply.
+7. Continue with AFT, in the [first deployment](../docs/runbooks/first-deployment.md). The output `account_ids` has the format `examples/aft-bootstrap` expects.
+
+`allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.

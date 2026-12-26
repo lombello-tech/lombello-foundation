@@ -13,12 +13,12 @@ Control Tower itself has no charge; the services it turns on do, mostly AWS Conf
 - `manage` starts false. The module then only prints the manifest, to review or compare with an existing landing zone.
 - The resource has `prevent_destroy`, because deleting it decommissions the landing zone.
 - Auto-enrollment (`INHERITANCE_DRIFT`) is on, because AFT needs it to create accounts through Organizations.
-- The example turns on Config, logging, security roles and access management. That is the smallest set in which AFT can apply the full baseline to an OU. Backup stays off.
+- `examples/organization` turns on Config, logging, security roles and access management. That is the smallest set in which AFT can apply the full baseline to an OU. Backup stays off.
 
 ## Options not chosen
 
 - **Only Organizations and SCPs.** Cheaper, but loses Control Tower and AFT, which are the point of the project.
-- **Config off.** Possible in 4.0. New accounts can then only go to OUs that have controls and no baseline.
+- **Config off.** Possible in 4.0. New accounts can then only go to OUs that have controls and no baseline. [ADR 0012](0012-control-tower-without-config.md) later chose this for `core/`.
 
 ## Consequences
 

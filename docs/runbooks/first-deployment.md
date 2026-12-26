@@ -28,11 +28,12 @@ Decide from the results:
 | Found | Do |
 | --- | --- |
 | A landing zone | Compare its manifest with the output `manifest`. Import it; do not create another |
-| Config recorders | Management and service integration accounts cannot have them. Other accounts need a request to AWS Support |
-| Config trusted access in the organization | Turn it off before setup |
+| Config recorders | Only matter if you turn Config on. Then management and service integration accounts cannot have them, and other accounts need a request to AWS Support |
+| Config trusted access in the organization | AWS asks to [turn it off before setup](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html), without saying whether that applies with Config off. It affects an organization aggregator |
+| Roles named `AWSControlTower*` | Left by an earlier landing zone. Set `adopt_service_roles` in [`core/`](../../core/README.md) |
 | GuardDuty, anomaly monitors | Add `guardduty` or `cost_anomaly_detection` to `existing` |
 | Budgets | Keep or remove them by hand; every request creates its own budget |
-| A security account | Decide whether it becomes the audit account. It must sit in the same OU as the log archive, directly under the root |
+| A security account | Decide whether it becomes the audit account. With Config off it stays where it is. With Config on it must sit in the same OU as the log archive, directly under the root |
 
 ## 2. State
 
@@ -40,13 +41,15 @@ The examples use local state, for reading and planning. Before the first apply, 
 
 ## 3. Order
 
-1. `examples/organization` with `manage_landing_zone = false`. Review the manifest.
-2. [The sandbox](../../sandbox/README.md): an OU with guardrails and one account. Use it for a day before adding other OUs.
-3. `manage_landing_zone = true`. Creating the landing zone needs service roles that Control Tower usually creates from the console; confirm the current requirement in the AWS documentation first.
-4. `examples/aft-bootstrap`, after creating the AFT management account and the four repositories.
-5. One sandbox account through AFT. Check the baseline.
+1. [The sandbox](../../sandbox/README.md): an OU with guardrails and one account. Use it for a day before adding other OUs.
+2. [`core/organization`](../../core/README.md): OUs, the log archive and AFT management accounts, and roles.
+3. `core/landing-zone` with `manage_landing_zone = false`. Review the manifest, then set it to `true`.
+4. `examples/aft-bootstrap`, after creating the four repositories. Give it the output `account_ids` of step 2 and its own state in the bucket. It can only be planned after step 2, because it enters all four accounts.
+5. One test account through AFT, in the OU `Nonprod`. Check the baseline. This is also the first proof that AFT works without Config: see [ADR 0012](../adr/0012-control-tower-without-config.md) for what to do if it does not.
 6. [The lab](../../lab/README.md), before any real hub.
 7. `examples/network-account`, only when two accounts need to talk.
+
+`examples/organization` is the variant with Config on.
 
 ## Going back
 

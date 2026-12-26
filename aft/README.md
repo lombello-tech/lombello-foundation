@@ -30,4 +30,4 @@ to a commit.
 
 `account_vending_method = "organizations"` accepts Control Tower without AWS Config
 only for OUs that have controls and no baseline. See
-[ADR 0003](../docs/adr/0003-aft-without-vpc.md).
+[ADR 0012](../docs/adr/0012-control-tower-without-config.md).
