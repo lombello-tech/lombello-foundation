@@ -45,7 +45,7 @@ The examples use local state, for reading and planning. Before the first apply, 
 1. [The sandbox](../../sandbox/README.md): an OU with guardrails and one account. Use it for a day before adding other OUs.
 2. [`core/organization`](../../core/README.md): OUs, the log archive and AFT management accounts, and roles.
 3. `core/landing-zone` with `manage_landing_zone = false`. Review the manifest, then set it to `true`.
-4. `examples/aft-bootstrap`, after creating the four repositories. Give it the output `account_ids` of step 2 and its own state in the bucket. It can only be planned after step 2, because it enters all four accounts.
+4. [`core/aft`](../../core/README.md#order), after creating the four repositories. It can only be planned after step 2, because it enters all four accounts.
 5. One test account through AFT, in the OU `Nonprod`. Check the baseline. This is also the first proof that AFT works without Config: see [ADR 0012](../adr/0012-control-tower-without-config.md) for what to do if it does not.
 6. [The lab](../../lab/README.md), before any real hub.
 7. `examples/network-account`, only when two accounts need to talk.

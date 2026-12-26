@@ -1,29 +1,7 @@
-# Deploys AFT 1.25.0 from the management account. Pinned to the commit of the tag.
+# AFT 1.25.0, applied from the management account. Pinned to the commit of the tag.
 #
 # aft_enable_vpc = false removes the VPC, NAT gateways and interface endpoints
 # that make up nearly all of the idle cost of AFT.
-
-variable "account_ids" {
-  description = "Accounts AFT works with."
-  type = object({
-    management     = string
-    log_archive    = string
-    audit          = string
-    aft_management = string
-  })
-  default = {
-    management     = "111111111111"
-    log_archive    = "333333333333"
-    audit          = "222222222222"
-    aft_management = "555555555555"
-  }
-}
-
-variable "github_organization" {
-  description = "Owner of the four AFT repositories."
-  type        = string
-  default     = "example-org"
-}
 
 provider "aws" {
   region              = "us-east-1"
@@ -44,6 +22,11 @@ module "aft" {
   aft_vpc_endpoints          = false
   aft_codebuild_compute_type = "BUILD_GENERAL1_SMALL"
   aft_metrics_reporting      = false
+
+  # AFT keeps logs and backups forever by default, and takes a backup every hour.
+  cloudwatch_log_group_retention  = var.log_retention_days
+  backup_schedule                 = "cron(0 5 * * ? *)" # Once a day, UTC.
+  backup_recovery_point_retention = var.backup_retention_days
 
   # Creates accounts through Organizations and lets Control Tower enroll them.
   # Needs a landing zone with auto-enrollment (INHERITANCE_DRIFT).

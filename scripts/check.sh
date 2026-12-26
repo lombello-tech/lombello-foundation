@@ -70,7 +70,7 @@ export -f check_directory
 check_terraform() {
   # Fill the plugin cache once: parallel downloads into it are not safe.
   (cd lab && terraform init -backend=false -lockfile=readonly >/dev/null)
-  (cd examples/aft-bootstrap && terraform init -backend=false -lockfile=readonly >/dev/null)
+  (cd core/aft && terraform init -backend=false -lockfile=readonly >/dev/null)
   # shellcheck disable=SC2016 # $1 belongs to the inner shell.
   git ls-files --cached --others --exclude-standard '*/versions.tf' | xargs -n1 dirname | sort |
     xargs -P "${JOBS:-4}" -I{} bash -euo pipefail -c 'check_directory "$1"' _ {}

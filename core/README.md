@@ -1,22 +1,23 @@
 # Core
 
-The permanent part of the organization: the accounts, OUs and roles that Control Tower and AFT need, and the landing zone. AWS Config stays off. [ADR 0012](../docs/adr/0012-control-tower-without-config.md) says why, and what is not proven.
+The permanent part of the organization: the accounts, OUs and roles that Control Tower and AFT need, the landing zone and AFT. AWS Config stays off. [ADR 0012](../docs/adr/0012-control-tower-without-config.md) says why, and what is not proven.
 
 | Folder | Creates |
 | --- | --- |
 | `organization/` | OUs `Security`, `AFT` and `Nonprod` with their limits; the log archive and AFT management accounts; the roles of Control Tower; one role in the audit account |
 | `landing-zone/` | Landing zone 4.0 with every integration off, and one control on each workload OU |
+| `aft/` | Account Factory for Terraform 1.25.0, without a VPC |
 
-Both run in the management account. Both were applied once, on 26 December 2026: see [validation status](../docs/validation-status.md). AFT, which uses them, was not.
+All run in the management account. The first two were applied once, on 26 December 2026: see [validation status](../docs/validation-status.md). `aft/` was only planned.
 
-Neither folder has a fixed charge. The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
+Only `aft/` has a fixed charge: [five KMS keys](../docs/costs.md#what-the-permanent-foundation-costs). The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
 
 ## Before you start
 
 - **Accounts cannot be deleted.** Closing one takes 90 days, and its e-mail is lost. Terraform refuses to destroy them.
 - **E-mails**: two that were never used by another AWS account, and that you can read. An alias works.
 - **Audit account**: an existing account that the management account can enter. This is the only change in it: the role `AWSControlTowerExecution`, with administrator access, trusted by the management account.
-- **State**: create [the bucket](../state/README.md) first, then `backend_override.tf` in both folders.
+- **State**: create [the bucket](../state/README.md) first, then `backend_override.tf` in each folder.
 - **Values**: put them in `terraform.tfvars`, which Git ignores.
 
 ## Order
@@ -48,7 +49,10 @@ Each step ends with a plan that a person reads and applies.
    Then look for stack sets named `AWSControlTowerBP-*`, left by an earlier landing zone. Control Tower tries to delete them and their stacks while it creates the new one. Check that they point to no account still in use.
 5. In `landing-zone/`, put the output `workload_ou_arns` of step 2 in `terraform.tfvars`. Plan with `manage_landing_zone = false` and read the manifest.
 6. Set `manage_landing_zone = true`, plan and apply. It took 13 minutes here. Control Tower also creates a Service Catalog portfolio for Account Factory, which this project does not use.
-7. Continue with AFT, in the [first deployment](../docs/runbooks/first-deployment.md). The output `account_ids` has the format `examples/aft-bootstrap` expects.
+7. Create the [four AFT repositories](../aft/README.md), each with a first commit in `main`. Make at least the one with the requests private: it has the e-mails of the accounts. On GitHub Free, a private repository cannot require a pull request, so anyone who can write to it can create accounts.
+8. In `core/aft/`, put the output `account_ids` of step 2 and `github_organization` in `terraform.tfvars`. Plan and apply, with credentials valid for at least an hour. The apply also runs a CodeBuild job in the AFT management account. A new account can have a low limit of builds; if the job fails, plan and apply again.
+9. Authorize the connection `ct-aft-github-connection` by hand, in the AFT management account: Developer Tools, Settings, Connections. Give it only the four repositories. Then release the two `ct-aft-*` pipelines, which fail before this.
+10. Request one test account. See the [first deployment](../docs/runbooks/first-deployment.md).
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.
 
@@ -56,4 +60,5 @@ Each step ends with a plan that a person reads and applies.
 
 - **Accounts, OUs and service roles**: Terraform refuses to destroy them. The limits on the OUs can be removed, and that takes effect at once.
 - **Landing zone**: `manage_landing_zone = false` after an apply makes the plan fail, on purpose. Removing it is a decommission, which leaves resources behind that need manual work.
+- **AFT**: `terraform destroy` stops on buckets that are not empty, and the keys wait for days before they are deleted. Accounts it created stay.
 - **Audit account**: removing the role `AWSControlTowerExecution` takes away the access of AFT, and nothing else in that account changes.

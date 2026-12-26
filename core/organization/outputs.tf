@@ -1,5 +1,5 @@
 output "account_ids" {
-  description = "Core accounts, in the format of account_ids in examples/aft-bootstrap."
+  description = "Core accounts, in the format of account_ids in core/aft."
   value = merge(
     { management = var.management_account_id, audit = var.audit_account_id },
     { for k, a in aws_organizations_account.core : k => a.id },
