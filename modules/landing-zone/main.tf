@@ -17,7 +17,7 @@ locals {
   }
 
   manifest = {
-    governedRegions    = var.governed_regions
+    governedRegions    = sort(var.governed_regions) # AWS returns them sorted.
     config             = jsondecode(local.log_store["config"])
     centralizedLogging = jsondecode(local.log_store["centralizedLogging"])
     securityRoles      = merge({ enabled = local.i.security_roles != null }, local.i.security_roles == null ? {} : { accountId = local.i.security_roles.account_id })
