@@ -1,0 +1,53 @@
+{
+  "scenarios": {
+    "spoke-default": {
+      "title": "Default VPC: dual-stack, standalone, IPv6 egress",
+      "items": {},
+      "note": "The egress-only internet gateway has no charge of its own. Data out does."
+    },
+    "spoke-nat44": {
+      "title": "The same VPC with one NAT gateway",
+      "items": { "nat_gateway_hour": 1, "public_ipv4_hour": 1 }
+    },
+    "spoke-nat-ha": {
+      "title": "The same VPC with one NAT gateway in each of two zones",
+      "items": { "nat_gateway_hour": 2, "public_ipv4_hour": 2 }
+    },
+    "hub-three-spokes": {
+      "title": "Hub with three attached VPCs",
+      "items": { "tgw_attachment_hour": 3 }
+    },
+    "tunnel-connector": {
+      "title": "One cloudflared host (t4g.micro)",
+      "items": { "t4g_micro_hour": 1, "gp3_gb_month": 8 }
+    },
+    "mesh-ha": {
+      "title": "Experimental: two Cloudflare Mesh nodes (4 vCPU) and their own attachment",
+      "items": { "t4g_xlarge_hour": 2, "gp3_gb_month": 16, "public_ipv4_hour": 2, "tgw_attachment_hour": 1 },
+      "note": "Assumes one public IPv4 address per node for the connection to Cloudflare."
+    },
+    "nat-ha-central": {
+      "title": "For comparison: two NAT gateways and their own attachment",
+      "items": { "nat_gateway_hour": 2, "public_ipv4_hour": 2, "tgw_attachment_hour": 1 },
+      "note": "Centralized NAT egress is on the roadmap, not in the modules."
+    },
+    "lab": {
+      "title": "Lab",
+      "items": { "tgw_attachment_hour": 3 }
+    },
+    "lab-probes": {
+      "title": "Lab with probes",
+      "items": { "tgw_attachment_hour": 3, "t4g_nano_hour": 3, "gp3_gb_month": 24 }
+    },
+    "lab-ipam": {
+      "title": "Lab with IPAM",
+      "items": { "tgw_attachment_hour": 3, "ipam_active_ip_hour": 50 },
+      "note": "50 active addresses is an assumption. IPAM Advanced charges every active address it monitors in the account."
+    },
+    "lab-probes-ipam": {
+      "title": "Lab with probes and IPAM",
+      "items": { "tgw_attachment_hour": 3, "t4g_nano_hour": 3, "gp3_gb_month": 24, "ipam_active_ip_hour": 60 },
+      "note": "60 active addresses is an assumption."
+    }
+  }
+}

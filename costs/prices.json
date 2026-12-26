@@ -1,0 +1,38 @@
+{
+  "currency": "USD",
+  "source": "AWS Price List, public offer files, on-demand, before taxes and free tier",
+  "published": { "AmazonVPC": "2026-12-14", "AmazonEC2": "2026-12-24" },
+  "note": "null means the price list of that region has no entry. It is not zero.",
+  "regions": {
+    "us-east-1": {
+      "label": "N. Virginia",
+      "prices": {
+        "tgw_attachment_hour": 0.05, "tgw_gb": 0.02,
+        "nat_gateway_hour": 0.045, "nat_gateway_gb": 0.045,
+        "public_ipv4_hour": 0.005, "ipam_active_ip_hour": 0.00027, "interface_endpoint_hour": 0.01,
+        "t4g_nano_hour": 0.0042, "t4g_micro_hour": 0.0084, "t4g_small_hour": 0.0168, "t4g_xlarge_hour": 0.1344,
+        "gp3_gb_month": 0.08, "internet_out_gb": 0.09
+      }
+    },
+    "sa-west-1": {
+      "label": "Chile",
+      "prices": {
+        "tgw_attachment_hour": 0.055, "tgw_gb": 0.02,
+        "nat_gateway_hour": null, "nat_gateway_gb": null,
+        "public_ipv4_hour": 0.0055, "ipam_active_ip_hour": 0.000297, "interface_endpoint_hour": 0.011,
+        "t4g_nano_hour": 0.0046, "t4g_micro_hour": 0.0092, "t4g_small_hour": 0.0185, "t4g_xlarge_hour": 0.1478,
+        "gp3_gb_month": 0.088, "internet_out_gb": 0.15
+      }
+    },
+    "sa-east-1": {
+      "label": "São Paulo",
+      "prices": {
+        "tgw_attachment_hour": 0.09, "tgw_gb": 0.02,
+        "nat_gateway_hour": 0.093, "nat_gateway_gb": 0.093,
+        "public_ipv4_hour": 0.005, "ipam_active_ip_hour": 0.00027, "interface_endpoint_hour": 0.021,
+        "t4g_nano_hour": 0.0067, "t4g_micro_hour": 0.0134, "t4g_small_hour": 0.0268, "t4g_xlarge_hour": 0.2144,
+        "gp3_gb_month": 0.152, "internet_out_gb": 0.15
+      }
+    }
+  }
+}
