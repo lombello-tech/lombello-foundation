@@ -7,9 +7,16 @@ mock_provider "aws" {
   }
 }
 
+# Every variable, with its default: lab.py writes lab.auto.tfvars.json, which
+# Terraform also loads here, and the test must not depend on the lab you have up.
 variables {
-  account_id = "111111111111"
-  expires_at = "2030-01-01T00:00:00Z"
+  account_id         = "111111111111"
+  expires_at         = "2030-01-01T00:00:00Z"
+  region             = "us-east-1"
+  availability_zones = ["us-east-1a", "us-east-1b"]
+  connected          = true
+  probes             = false
+  ipam               = false
 }
 
 run "default_matches_the_cost_scenario" {

@@ -35,7 +35,7 @@ check_python() {
 }
 
 check_security() {
-  trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' --skip-dirs .tools --skip-dirs .plans .
+  trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' --skip-dirs .tools --skip-dirs .plans --skip-files '**/*.tfplan' .
   gitleaks dir --no-banner --redact --log-level warn .
 }
 

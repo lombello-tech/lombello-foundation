@@ -31,16 +31,18 @@ resource "aws_vpc_security_group_egress_rule" "ipv4" {
   for_each          = local.probes
   security_group_id = aws_security_group.probe[each.key].id
   description       = "Any IPv4, to prove that routes block it"
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
+  #trivy:ignore:AWS-0104 Open on purpose, see above.
+  cidr_ipv4   = "0.0.0.0/0"
+  ip_protocol = "-1"
 }
 
 resource "aws_vpc_security_group_egress_rule" "ipv6" {
   for_each          = local.probes
   security_group_id = aws_security_group.probe[each.key].id
   description       = "Any IPv6"
-  cidr_ipv6         = "::/0"
-  ip_protocol       = "-1"
+  #trivy:ignore:AWS-0104 Open on purpose, see above.
+  cidr_ipv6   = "::/0"
+  ip_protocol = "-1"
 }
 
 # Separate from the instances so that each script can list every address.
