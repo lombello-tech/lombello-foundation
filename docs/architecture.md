@@ -62,7 +62,7 @@ Modules without a provider hold rules and can be tested in seconds. The others c
 | `network-attachment` | Network | Moves an attachment from quarantine to its segment |
 | `cidr-registry` | none (rules) | Address plan without overlaps |
 
-The stacks that use them on the management account are [`core/`](../core/README.md) and [`sandbox/`](../sandbox/README.md).
+The stacks that call these modules in a real organization are in [`core/`](../core/README.md) and [`sandbox/`](../sandbox/README.md).
 
 ## What prevents mistakes
 

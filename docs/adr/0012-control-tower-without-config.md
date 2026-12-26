@@ -17,7 +17,7 @@ None of the AFT texts names a landing zone without Config. That the two fit toge
 
 - `core/landing-zone` creates the landing zone with every integration off, and one preventive control on each workload OU. The control denies root access keys. It is a service control policy, needs no Config and has no charge.
 - AFT creates accounts through Organizations, in those OUs.
-- An existing security account becomes the audit account and **stays in its OU**. With every integration off, the manifest names no account, so Control Tower does not ask for the audit and log archive accounts in one OU. AFT needs only the role `AWSControlTowerExecution` in it.
+- An existing security account becomes the audit account and **stays in its OU**. AWS asks for the service integration accounts to share one OU. With every integration off, the manifest names none, so we read that rule as not applying. AFT needs only the role `AWSControlTowerExecution` in it.
 - `core/organization` creates what must exist before: OUs with their limits, the log archive and AFT management accounts, and the roles. It is a separate state because the accounts come first, and each step needs its own approval.
 - Leftover Control Tower service roles are imported, not deleted and created again.
 

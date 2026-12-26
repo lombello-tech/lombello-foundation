@@ -33,7 +33,7 @@ Decide from the results:
 | Roles named `AWSControlTower*` | Left by an earlier landing zone. Set `adopt_service_roles` in [`core/`](../../core/README.md) |
 | GuardDuty, anomaly monitors | Add `guardduty` or `cost_anomaly_detection` to `existing` |
 | Budgets | Keep or remove them by hand; every request creates its own budget |
-| A security account | Decide whether it becomes the audit account. With Config off it stays where it is. With Config on it must sit in the same OU as the log archive, directly under the root |
+| A security account | Decide whether it becomes the audit account. With Config off we expect it can stay where it is, which is untested. With Config on it must sit in the same OU as the log archive, directly under the root |
 
 ## 2. State
 

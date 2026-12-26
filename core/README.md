@@ -40,3 +40,9 @@ Each step ends with a plan that a person reads and applies.
 7. Continue with AFT, in the [first deployment](../docs/runbooks/first-deployment.md). The output `account_ids` has the format `examples/aft-bootstrap` expects.
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.
+
+## Going back
+
+- **Accounts, OUs and service roles**: Terraform refuses to destroy them. The limits on the OUs can be removed, and that takes effect at once.
+- **Landing zone**: `manage_landing_zone = false` after an apply makes the plan fail, on purpose. Removing it is a decommission, which leaves resources behind that need manual work.
+- **Audit account**: removing the role `AWSControlTowerExecution` takes away the access of AFT, and nothing else in that account changes.

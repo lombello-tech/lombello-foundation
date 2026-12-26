@@ -37,6 +37,7 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: it
 | Applying `core/organization` | Step 2 of the [first deployment](runbooks/first-deployment.md) |
 | Creating a landing zone 4.0 without Config | Step 3 of the same page |
 | AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5. No plan yet, because its accounts do not exist |
+| The audit account outside the OU of the log archive, with Config off | The same steps |
 | AFT 1.25.0 without a VPC, end to end | One test account |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
