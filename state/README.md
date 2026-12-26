@@ -1,0 +1,32 @@
+# State
+
+One private, versioned and encrypted S3 bucket for the state of the configurations that stay, such as [the sandbox](../sandbox/README.md). It costs less than a cent a month. The lab keeps its state on your computer, because the lab is thrown away.
+
+Anyone who can read the bucket can read the state. Keep it in an account few people can enter.
+
+1. Put `account_id` and `bucket_name` in `terraform.tfvars`. Git ignores that file.
+2. Plan, review and apply. This first state is local.
+3. Create `backend_override.tf` here from the output, with the key `state/terraform.tfstate`. Git ignores this file too:
+
+   ```sh
+   terraform output -raw backend > backend_override.tf
+   ```
+
+4. Move the local state into the bucket and check that nothing changes:
+
+   ```sh
+   terraform init -migrate-state
+   terraform plan
+   ```
+
+5. In each other configuration, create the same file with its own key, before its first apply. Two configurations with the same key would overwrite each other.
+
+| Configuration | Key |
+| --- | --- |
+| `state/` | `state/terraform.tfstate` |
+| `sandbox/organization/` | `sandbox/organization/terraform.tfstate` |
+| `sandbox/account/` | `sandbox/account/terraform.tfstate` |
+
+The backend uses the credentials you run Terraform with, not the role in the provider. For `sandbox/account/`, those are the management account's.
+
+Terraform refuses to destroy the bucket. To recover an old state, restore an earlier version of the object.

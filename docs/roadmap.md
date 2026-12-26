@@ -5,7 +5,7 @@ In order. Each item says what finishes it.
 ## Next: prove phase 1 on AWS
 
 1. **Read-only inventory** of the organization. Done when `existing` and the reuse of the security account are decided.
-2. **State backend**: a small root that creates the S3 bucket for the other states. Done when examples can use it.
+2. **State backend**: a small root that creates the S3 bucket for the other states. The code is ready, in [`state/`](../state/README.md). Done when the sandbox uses it.
 3. **[Sandbox account](../sandbox/README.md)** in its own OU. The code is ready. Done when it exists with its baseline.
 4. **First lab** in us-east-1, with probes. Done when the results match `expected` and the bill matches the estimate.
 5. **Chile check**: opt in, then zones, latency, NAT gateway; then the lab there. Done when [regions](regions.md) has measured numbers.

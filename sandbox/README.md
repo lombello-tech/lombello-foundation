@@ -12,7 +12,7 @@ An empty account has no charge. Some organization settings follow it and charge 
 ## Before you start
 
 - **E-mail**: it must never have been used by another AWS account, and you must be able to read it. An alias works.
-- **State**: this account outlives your computer, so do not leave its state there. To use S3, create `backend_override.tf` in both folders. Git ignores that file.
+- **State**: this account outlives your computer, so do not leave its state there. Create [the bucket](../state/README.md) first, then `backend_override.tf` in both folders.
 - **Values**: put them in `terraform.tfvars`, which Git also ignores.
 
 ## Order

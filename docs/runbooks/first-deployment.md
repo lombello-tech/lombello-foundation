@@ -36,7 +36,7 @@ Decide from the results:
 
 ## 2. State
 
-The examples use local state, for reading and planning. Before the first apply, put the state in an encrypted, versioned S3 bucket with `use_lockfile = true`, in an account few people can enter. The bucket is on the [roadmap](../roadmap.md).
+The examples use local state, for reading and planning. Before the first apply, put the state in an encrypted, versioned S3 bucket with `use_lockfile = true`, in an account few people can enter. [`state/`](../../state/README.md) creates the bucket.
 
 ## 3. Order
 
