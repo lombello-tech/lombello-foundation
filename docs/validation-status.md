@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. This project has not created anything on AWS or Cloudflare yet.
+Last update: 2026-12-26. On AWS, only the state bucket and the sandbox OU and account exist. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -14,6 +14,15 @@ Last update: 2026-12-26. This project has not created anything on AWS or Cloudfl
 | Limits of `lab.py` | Unit tests with a fake Terraform |
 | Landing zone manifest | Checked once, by hand, against the JSON schema AWS publishes for 4.0, in four integration sets |
 
+## Checked on AWS
+
+| What | How |
+| --- | --- |
+| State bucket in another account, with its own state inside | Applied; the next plan has no changes |
+| Sandbox OU, limits, account and Identity Center access | Applied; the next plan has no changes |
+| The OU policy requires IMDSv2 | Dry runs in us-east-1 and sa-east-1: refused without it, accepted with it |
+| Inspector stays off in the new account | Account status in us-east-1 and sa-east-1 |
+
 ## Not checked
 
 | What | How to check |
@@ -22,8 +31,7 @@ Last update: 2026-12-26. This project has not created anything on AWS or Cloudfl
 | Creating or importing a landing zone 4.0 | Step 3 of the same page |
 | AFT 1.25.0 without a VPC, end to end | One sandbox account |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
-| Creating the state bucket and moving the state into it | [State](../state/README.md). Planned against a real account |
-| Creating the sandbox account, and turning on Chile in it | [Sandbox](../sandbox/README.md). Only `organization/` was planned against a real organization |
+| The sandbox baseline, and turning on Chile | [Sandbox](../sandbox/README.md). Planned against the real account, not applied |
 | Routes, isolation, quarantine and MTU with real packets | [Lab](../lab/README.md) with probes |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |

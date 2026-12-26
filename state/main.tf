@@ -1,13 +1,25 @@
 # The bucket that keeps the Terraform state of the permanent configurations.
-# Run it once, with credentials of the management account.
+# Run it once. To keep the bucket in another account, set account_role_name.
 
 provider "aws" {
   region              = var.region
   allowed_account_ids = [var.account_id]
 
-  default_tags {
-    tags = { project = "lombello-foundation", environment = "management" }
+  dynamic "assume_role" {
+    for_each = local.role_arn == null ? [] : [local.role_arn]
+    content {
+      role_arn     = assume_role.value
+      session_name = "foundation-state"
+    }
   }
+
+  default_tags {
+    tags = { project = "lombello-foundation", environment = "shared" }
+  }
+}
+
+locals {
+  role_arn = var.account_role_name == null ? null : "arn:aws:iam::${var.account_id}:role/${var.account_role_name}"
 }
 
 resource "aws_s3_bucket" "state" {

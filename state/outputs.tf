@@ -7,7 +7,7 @@ output "backend" {
         key          = "NAME/terraform.tfstate"
         region       = "${var.region}"
         encrypt      = true
-        use_lockfile = true
+        use_lockfile = true${local.role_arn == null ? "" : "\n    assume_role  = { role_arn = \"${local.role_arn}\" }"}
       }
     }
   EOT

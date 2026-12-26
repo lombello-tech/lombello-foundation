@@ -8,6 +8,12 @@ variable "account_id" {
   }
 }
 
+variable "account_role_name" {
+  description = "Role to enter in that account, when your credentials belong to another one. Null uses your credentials as they are."
+  type        = string
+  default     = null
+}
+
 variable "bucket_name" {
   description = "Name of the bucket. It is unique across all of AWS."
   type        = string

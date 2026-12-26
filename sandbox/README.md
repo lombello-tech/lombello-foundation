@@ -27,11 +27,15 @@ Each step ends with a plan that a person reads and applies.
      --filter SERVICE_CONTROL_POLICY --profile MANAGEMENT
    aws organizations describe-effective-policy --policy-type INSPECTOR_POLICY \
      --target-id ACCOUNT_ID --profile MANAGEMENT
-   aws inspector2 batch-get-account-status --account-ids ACCOUNT_ID \
-     --region us-east-1 --profile INSPECTOR_ADMINISTRATOR
+   aws inspector2 batch-get-account-status --region us-east-1 --profile SANDBOX
+   aws ec2 run-instances --dry-run --image-id AMI_ID --instance-type t4g.nano \
+     --metadata-options HttpTokens=optional --region us-east-1 --profile SANDBOX
    ```
 
-   AWS creates the account at the root and then moves it to the OU, so Inspector may turn on for a moment. It must end as `DISABLED`; repeat in each region you use. If AWS refuses `ALL_SUPPORTED` in the opt-out policy, the account is not created: list the regions by name in `organization/main.tf` instead.
+   `SANDBOX` is a profile that enters `OrganizationAccountAccessRole` in the new account. Repeat the last two in each region you use:
+
+   - Inspector must be `DISABLED`. AWS creates the account at the root and then moves it to the OU, so it may turn on for a moment.
+   - The dry run must fail, and the error must name the OU policy. A denied region proves nothing here: the policy on the root may be the one that denies it.
 
 3. If a policy on the root denies a region you want here, make it skip this account. The OU cannot undo it: every level has to allow the call. Do this only after step 2, because from then on the OU policy is the only region limit of the account. Add to the statement that denies regions:
 

@@ -2,9 +2,9 @@
 
 One private, versioned and encrypted S3 bucket for the state of the configurations that stay, such as [the sandbox](../sandbox/README.md). It costs less than a cent a month. The lab keeps its state on your computer, because the lab is thrown away.
 
-Anyone who can read the bucket can read the state. Keep it in an account few people can enter.
+Anyone who can read the bucket can read the state. Keep it in an account few people can enter, such as the security account. The management account may refuse new buckets, and should stay almost empty.
 
-1. Put `account_id` and `bucket_name` in `terraform.tfvars`. Git ignores that file.
+1. Put `account_id` and `bucket_name` in `terraform.tfvars`. If the bucket is not in the account of your credentials, add `account_role_name`, such as `OrganizationAccountAccessRole`. Git ignores that file.
 2. Plan, review and apply. This first state is local.
 3. Create `backend_override.tf` here from the output, with the key `state/terraform.tfstate`. Git ignores this file too:
 
@@ -27,6 +27,6 @@ Anyone who can read the bucket can read the state. Keep it in an account few peo
 | `sandbox/organization/` | `sandbox/organization/terraform.tfstate` |
 | `sandbox/account/` | `sandbox/account/terraform.tfstate` |
 
-The backend uses the credentials you run Terraform with, not the role in the provider. For `sandbox/account/`, those are the management account's.
+The backend uses the credentials you run Terraform with, and enters the bucket's account only if `assume_role` is in the file. It ignores the role of the provider. For both sandbox folders, use the management account's credentials.
 
 Terraform refuses to destroy the bucket. To recover an old state, restore an earlier version of the object.

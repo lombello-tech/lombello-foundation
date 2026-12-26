@@ -7,6 +7,9 @@ variables {
   account_id  = "111111111111"
   bucket_name = "example-terraform-state"
   region      = "us-east-1"
+
+  # The default, repeated so that a local terraform.tfvars does not reach the tests.
+  account_role_name = null
 }
 
 run "state_is_private_and_recoverable" {
@@ -35,6 +38,21 @@ run "backend_locks_the_state" {
   assert {
     condition     = strcontains(output.backend, "use_lockfile = true") && strcontains(output.backend, "example-terraform-state")
     error_message = "The backend must lock the state in this bucket."
+  }
+  assert {
+    condition     = !strcontains(output.backend, "assume_role")
+    error_message = "Without a role, the backend uses your credentials."
+  }
+}
+
+run "backend_enters_another_account" {
+  command = plan
+  variables {
+    account_role_name = "OrganizationAccountAccessRole"
+  }
+  assert {
+    condition     = strcontains(output.backend, "assume_role  = { role_arn = \"arn:aws:iam::111111111111:role/OrganizationAccountAccessRole\" }")
+    error_message = "The backend must enter the account of the bucket."
   }
 }
 
