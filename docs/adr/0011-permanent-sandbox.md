@@ -1,6 +1,6 @@
 # 0011. The sandbox account is permanent, and outside the lab
 
-Date: 2026-12-26. Status: accepted. The OU, its limits and the account exist; the baseline and the opt-in region are not applied yet.
+Date: 2026-12-26. Status: accepted. Applied, with the baseline and the opt-in region.
 
 ## Context
 

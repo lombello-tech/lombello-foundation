@@ -6,9 +6,9 @@ In order. Each item says what finishes it.
 
 1. **Read-only inventory** of the organization. Done when `existing` and the reuse of the security account are decided.
 2. **State backend**, in [`state/`](../state/README.md). Done: the sandbox uses it.
-3. **[Sandbox account](../sandbox/README.md)** in its own OU. The account exists. Done when its baseline is applied.
+3. **[Sandbox account](../sandbox/README.md)** in its own OU. Done: the account has its limits and its baseline.
 4. **First lab** in us-east-1, with probes. Done when the results match `expected` and the bill matches the estimate.
-5. **Chile check**: opt in, then zones, latency, NAT gateway; then the lab there. Done when [regions](regions.md) has measured numbers.
+5. **Chile check**: opted in, with zones and missing services listed. Left: latency, NAT gateway, then the lab there. Done when [regions](regions.md) has measured numbers.
 6. **Guardrails and Identity Center** on the workload OUs.
 7. **Landing zone 4.0**, created or imported.
 8. **AFT**, with one sandbox account from request to baseline.

@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. On AWS, only the state bucket and the sandbox OU and account exist. Nothing on Cloudflare.
+Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: its OU, account and baseline. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -20,8 +20,10 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox OU and ac
 | --- | --- |
 | State bucket in another account, with its own state inside | Applied; the next plan has no changes |
 | Sandbox OU, limits, account and Identity Center access | Applied; the next plan has no changes |
-| The OU policy requires IMDSv2 | Dry runs in us-east-1 and sa-east-1: refused without it, accepted with it |
-| Inspector stays off in the new account | Account status in us-east-1 and sa-east-1 |
+| The OU policy requires IMDSv2 | Dry runs in us-east-1, sa-east-1 and sa-west-1: refused without it, accepted with it |
+| Inspector stays off in the new account | Account status in us-east-1 and sa-east-1. Chile does not have it |
+| A root region policy can skip one account | Dry runs: the sandbox is now limited by its OU policy, and two other accounts still by the root policy |
+| The sandbox baseline, with Chile turned on | Applied, 16 resources; settings read back in the three regions; the next plan has no changes. Opting in took two and a half minutes |
 
 ## Not checked
 
@@ -31,11 +33,10 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox OU and ac
 | Creating or importing a landing zone 4.0 | Step 3 of the same page |
 | AFT 1.25.0 without a VPC, end to end | One sandbox account |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
-| The sandbox baseline, and turning on Chile | [Sandbox](../sandbox/README.md). Planned against the real account, not applied |
 | Routes, isolation, quarantine and MTU with real packets | [Lab](../lab/README.md) with probes |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |
-| Chile: zones, latency, NAT gateway | [Regions](regions.md) |
+| Chile: latency, NAT gateway price, a running lab | [Regions](regions.md) |
 | SSM without NAT, on dual-stack and IPv6-only hosts | Lab |
 | Cloudflare Tunnel, WARP and Mesh | [Test plan](cloudflare-test-plan.md) |
 | Prices against a bill | After the first lab |
