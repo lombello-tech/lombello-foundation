@@ -21,11 +21,12 @@ Last update: 2026-12-26. This project has not created anything on AWS or Cloudfl
 | What the organization already has | Step 1 of the [first deployment](runbooks/first-deployment.md) |
 | Creating or importing a landing zone 4.0 | Step 3 of the same page |
 | AFT 1.25.0 without a VPC, end to end | One sandbox account |
-| Service control policies do not block normal work | A day in a sandbox account |
+| Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
+| Creating the sandbox account, and turning on Chile in it | [Sandbox](../sandbox/README.md). Only `organization/` was planned against a real organization |
 | Routes, isolation, quarantine and MTU with real packets | [Lab](../lab/README.md) with probes |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |
-| Chile: opt-in, zones, latency, NAT gateway | [Regions](regions.md) |
+| Chile: zones, latency, NAT gateway | [Regions](regions.md) |
 | SSM without NAT, on dual-stack and IPv6-only hosts | Lab |
 | Cloudflare Tunnel, WARP and Mesh | [Test plan](cloudflare-test-plan.md) |
 | Prices against a bill | After the first lab |

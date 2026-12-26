@@ -50,7 +50,7 @@ To deploy, start with the read-only steps of the [first deployment](docs/runbook
 | | |
 | --- | --- |
 | Design | [Architecture](docs/architecture.md), [decisions](docs/adr) |
-| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
+| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [sandbox](sandbox/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
 | Decide | [Regions](docs/regions.md), [costs](docs/costs.md), [network matrix](docs/network-matrix.md) |
 | Status | [Validation](docs/validation-status.md), [roadmap](docs/roadmap.md), [Cloudflare tests](docs/cloudflare-test-plan.md) |
 

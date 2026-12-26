@@ -23,10 +23,12 @@ A Transit Gateway serves one region. With `hub-and-spoke`, each region needs its
 
 ## Before you use Chile
 
+Chile is an opt-in region: `describe-regions` returned `not-opted-in` on 2026-12-26. Turn it on in each account that uses it with `opt_in_regions` in `modules/account-baseline`, as [the sandbox](../sandbox/README.md) does. Check that no existing service control policy denies it: a policy on the root wins over what an OU allows.
+
 These points are not confirmed. Check them in an account, then update this page:
 
 - Latency. This project has not measured it. Measure from where your users are to all three regions.
-- Whether the account must opt in, and the names and number of Availability Zones. `scripts/lab.py` asks for them with `--zones`.
+- The names and number of Availability Zones, visible only after opting in. `scripts/lab.py` asks for them with `--zones`.
 - Whether NAT gateways are available. The public price list has no entry, so estimates with one say "unknown".
 - Whether each service you need is there. Newer regions start with fewer.
 

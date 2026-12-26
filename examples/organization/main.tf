@@ -50,17 +50,13 @@ module "landing_zone" {
   }
 }
 
+# The sandbox OU has its own configuration, in sandbox/organization.
 module "guardrails" {
   source = "../../modules/organization-guardrails"
   guardrails = {
     workloads = {
       targets         = { prod = "ou-ab12-prodprod", nonprod = "ou-ab12-nonprod1" }
       allowed_regions = ["us-east-1", "sa-east-1", "sa-west-1"]
-    }
-    sandbox = {
-      targets                  = { sandbox = "ou-ab12-sandbox1" }
-      allowed_regions          = ["us-east-1", "sa-east-1", "sa-west-1"]
-      deny_expensive_purchases = true
     }
   }
 }

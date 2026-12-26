@@ -41,7 +41,7 @@ The examples use local state, for reading and planning. Before the first apply, 
 ## 3. Order
 
 1. `examples/organization` with `manage_landing_zone = false`. Review the manifest.
-2. Guardrails on the Sandbox OU only. Use an account there for a day before adding other OUs.
+2. [The sandbox](../../sandbox/README.md): an OU with guardrails and one account. Use it for a day before adding other OUs.
 3. `manage_landing_zone = true`. Creating the landing zone needs service roles that Control Tower usually creates from the console; confirm the current requirement in the AWS documentation first.
 4. `examples/aft-bootstrap`, after creating the AFT management account and the four repositories.
 5. One sandbox account through AFT. Check the baseline.

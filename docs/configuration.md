@@ -56,4 +56,9 @@ All fields are optional. [The matrix](network-matrix.md) lists every valid and i
 | `guardduty` | off | by events analyzed |
 | `backup` | off | by storage; copies only resources tagged `backup=daily` |
 
+Outside AFT, two settings matter:
+
+- `opt_in_regions` in `modules/account-baseline` turns on regions that AWS leaves off, such as `sa-west-1`. Accounts from AFT do not do this yet: turn the region on by hand first.
+- `defaults_role_names` in `modules/organization-guardrails` names the role that applies the baseline. Without it, the guardrail refuses the baseline.
+
 An organization with a delegated GuardDuty administrator should enable it there and list `guardduty` in `existing`.
