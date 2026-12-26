@@ -19,6 +19,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 
 | What | How |
 | --- | --- |
+| What AFT needs before it is applied | Read only: landing zone active with `INHERITANCE_DRIFT`, a control on `Nonprod`, no roles or buckets of an earlier AFT in the four accounts |
 | State bucket in another account, with its own state inside | Applied; the next plan has no changes |
 | Sandbox OU, limits, account and Identity Center access | Applied; the next plan has no changes |
 | The OU policy requires IMDSv2 | Dry runs in us-east-1, sa-east-1 and sa-west-1: refused without it, accepted with it |
@@ -37,7 +38,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 
 | What | How to check |
 | --- | --- |
-| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5 of the [first deployment](runbooks/first-deployment.md). Not planned yet |
+| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5 of the [first deployment](runbooks/first-deployment.md). The plan works: 386 resources to create in the four accounts. It does not test this |
 | AFT with the audit account outside the OU of the log archive. The landing zone was created that way | The same steps |
 | The region limit in the new accounts, and the limits of `Nonprod` | The test account. The role used in the checks is exempt from the region limit, and `Nonprod` is empty |
 | AFT 1.25.0 without a VPC, end to end | One test account |

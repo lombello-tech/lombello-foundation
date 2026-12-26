@@ -63,7 +63,7 @@ US$, on-demand prices from December 2026, without traffic. [Full tables](docs/co
 
 Chile suits workloads for which Virginia is too far and São Paulo's price is not worth it. It has limits: [choosing a region](docs/regions.md).
 
-An idle organization is close to zero, not zero: AFT keeps KMS keys, about US$ 4 per month, and log storage charges by use. AWS Config is optional, and [off here](docs/adr/0012-control-tower-without-config.md).
+An idle organization is close to zero, not zero: AFT keeps five KMS keys, US$ 5 per month in the first year and up to 15 from the third, and log storage charges by use. AWS Config is optional, and [off here](docs/adr/0012-control-tower-without-config.md).
 
 ## Try it
 
