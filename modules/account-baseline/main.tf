@@ -5,6 +5,15 @@ locals {
   per = { for k, v in local.on : k => v ? var.regions : toset([]) }
 }
 
+# --- Regions -----------------------------------------------------------------
+
+# Takes minutes to hours. Destroying this only forgets it: the region stays on.
+resource "aws_account_region" "opt_in" {
+  for_each    = var.opt_in_regions
+  region_name = each.value
+  enabled     = true
+}
+
 # --- No charge ---------------------------------------------------------------
 
 resource "aws_s3_account_public_access_block" "this" {
@@ -19,12 +28,16 @@ resource "aws_ebs_encryption_by_default" "this" {
   for_each = local.per.ebs_encryption
   region   = each.value
   enabled  = true
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_ebs_snapshot_block_public_access" "this" {
   for_each = local.per.ebs_snapshot_block_public
   region   = each.value
   state    = "block-all-sharing"
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_ec2_instance_metadata_defaults" "this" {
@@ -32,6 +45,8 @@ resource "aws_ec2_instance_metadata_defaults" "this" {
   region                      = each.value
   http_tokens                 = "required"
   http_put_response_hop_limit = 2 # Containers on the instance need the second hop.
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_accessanalyzer_analyzer" "external" {
@@ -40,6 +55,8 @@ resource "aws_accessanalyzer_analyzer" "external" {
   analyzer_name = "foundation-external-access"
   type          = "ACCOUNT"
   tags          = var.tags
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_iam_account_password_policy" "this" {
@@ -115,6 +132,8 @@ resource "aws_guardduty_detector" "this" {
   region   = each.value
   enable   = true
   tags     = var.tags
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_backup_vault" "this" {
@@ -123,6 +142,8 @@ resource "aws_backup_vault" "this" {
   name        = "foundation"
   kms_key_arn = var.backup.kms_key_arn
   tags        = var.tags
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_backup_plan" "daily" {
@@ -151,6 +172,8 @@ resource "aws_backup_plan" "daily" {
   }
 
   tags = var.tags
+
+  depends_on = [aws_account_region.opt_in]
 }
 
 resource "aws_iam_role" "backup" {
@@ -187,4 +210,6 @@ resource "aws_backup_selection" "tagged" {
     key   = "backup"
     value = "daily"
   }
+
+  depends_on = [aws_account_region.opt_in]
 }

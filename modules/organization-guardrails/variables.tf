@@ -45,6 +45,22 @@ variable "exempt_role_names" {
   }
 }
 
+variable "defaults_role_names" {
+  description = <<-EOT
+    More roles that may change the account defaults (IMDSv2, encryption, public
+    access blocks). Name the role that applies modules/account-baseline when it
+    is not AFT. The region rule still applies to it.
+  EOT
+  type        = set(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = !contains(var.defaults_role_names, "*")
+    error_message = "Exempting every role leaves the account defaults unprotected."
+  }
+}
+
 variable "tags" {
   description = "Tags for the policies."
   type        = map(string)

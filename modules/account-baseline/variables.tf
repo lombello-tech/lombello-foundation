@@ -9,6 +9,18 @@ variable "regions" {
   }
 }
 
+variable "opt_in_regions" {
+  description = "Regions of the list that AWS leaves off in new accounts, such as sa-west-1. The module turns them on first."
+  type        = set(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = length(setsubtract(var.opt_in_regions, var.regions)) == 0
+    error_message = "opt_in_regions may only name entries of regions."
+  }
+}
+
 variable "controls" {
   description = <<-EOT
     What the baseline configures. The first group has no charge and starts on.

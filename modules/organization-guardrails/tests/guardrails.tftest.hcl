@@ -54,6 +54,20 @@ run "control_tower_and_aft_are_exempt" {
   }
 }
 
+run "the_baseline_role_keeps_the_region_limit" {
+  variables {
+    defaults_role_names = ["BaselineRole"]
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(output.documents["sandbox"]).Statement :
+      contains(s.Condition.ArnNotLike["aws:PrincipalArn"], "arn:aws:iam::*:role/BaselineRole") == (s.Sid != "OnlyAllowedRegions")
+      if contains(["OnlyAllowedRegions", "KeepAccountDefaults", "KeepImdsv2"], s.Sid)
+    ])
+    error_message = "defaults_role_names may change the account defaults, and nothing else."
+  }
+}
+
 run "purchases_are_denied_only_when_asked" {
   assert {
     condition = (
@@ -78,6 +92,14 @@ run "rejects_an_empty_region_list" {
     guardrails = { all = { targets = {}, allowed_regions = [] } }
   }
   expect_failures = [var.guardrails]
+}
+
+run "rejects_unprotected_defaults" {
+  command = plan
+  variables {
+    defaults_role_names = ["*"]
+  }
+  expect_failures = [var.defaults_role_names]
 }
 
 run "rejects_exempting_everyone" {

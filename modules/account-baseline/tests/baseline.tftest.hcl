@@ -29,6 +29,24 @@ run "default_has_no_charged_service" {
   }
 }
 
+run "turns_on_only_the_regions_asked" {
+  variables {
+    opt_in_regions = ["sa-west-1"]
+  }
+  assert {
+    condition     = length(aws_account_region.opt_in) == 1 && aws_account_region.opt_in["sa-west-1"].enabled
+    error_message = "Only the listed region must be turned on."
+  }
+}
+
+run "rejects_opt_in_outside_regions" {
+  command = plan
+  variables {
+    opt_in_regions = ["ap-southeast-3"]
+  }
+  expect_failures = [var.opt_in_regions]
+}
+
 run "existing_controls_are_not_duplicated" {
   variables {
     controls = { guardduty = true }

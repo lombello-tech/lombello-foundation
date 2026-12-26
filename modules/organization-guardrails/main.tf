@@ -1,5 +1,6 @@
 locals {
-  exempt = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(var.exempt_role_names)) : "arn:aws:iam::*:role/${r}"] } }
+  exempt          = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(var.exempt_role_names)) : "arn:aws:iam::*:role/${r}"] } }
+  exempt_defaults = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(setunion(var.exempt_role_names, var.defaults_role_names))) : "arn:aws:iam::*:role/${r}"] } }
 
   # Services with a global endpoint. Denying them by region would break them.
   global_actions = [
@@ -59,7 +60,7 @@ locals {
             Effect    = "Deny"
             Action    = ["ec2:ModifyInstanceMetadataOptions", "ec2:ModifyInstanceMetadataDefaults"]
             Resource  = "*"
-            Condition = local.exempt
+            Condition = local.exempt_defaults
           })
         },
         {
@@ -73,7 +74,7 @@ locals {
               "s3:PutAccountPublicAccessBlock",
             ]
             Resource  = "*"
-            Condition = local.exempt
+            Condition = local.exempt_defaults
           })
         },
         {
