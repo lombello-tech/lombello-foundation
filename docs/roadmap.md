@@ -33,5 +33,5 @@ In order. Each item says what finishes it.
 
 ## Open decisions
 
-- **Publishing**: GitHub organization, repository name and when.
+- **Publishing**: when to make the repository public.
 - Whether the existing security account becomes the audit account.

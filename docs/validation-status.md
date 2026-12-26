@@ -13,6 +13,7 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: it
 | The lab costs what the estimate says it contains | Test in `lab/` against `costs/scenarios.json` |
 | Limits of `lab.py` | Unit tests with a fake Terraform |
 | Landing zone manifest | Checked once, by hand, against the JSON schema AWS publishes for 4.0, in four integration sets |
+| The same checks on GitHub | The four CI jobs passed on the first pull request, without AWS credentials |
 
 ## Checked on AWS
 
@@ -44,4 +45,3 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: it
 | Cloudflare Tunnel, WARP and Mesh | [Test plan](cloudflare-test-plan.md) |
 | Prices against a bill | When the bill shows the first lab |
 | OpenTofu | Not tested |
-| The CI workflow on GitHub | Only checked with actionlint; the repository is not published |
