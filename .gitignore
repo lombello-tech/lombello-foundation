@@ -1,0 +1,30 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+crash*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Modules follow config/aws.lock.hcl. Only the roots keep their own lock file.
+modules/**/.terraform.lock.hcl
+aft/**/.terraform.lock.hcl
+
+# Tools, caches and local results
+.tools/
+.plans/
+artifacts/
+__pycache__/
+
+# Secrets
+.env*
+!.env.example
+*.pem
+*.key
+*credentials*.json
