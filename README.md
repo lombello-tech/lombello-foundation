@@ -62,7 +62,7 @@ US$, on-demand prices from December 2026, without traffic. [Full tables](docs/co
 
 Chile suits workloads for which Virginia is too far and São Paulo's price is not worth it. It has limits: [choosing a region](docs/regions.md).
 
-An idle organization is close to zero, not zero: AWS Config, KMS keys and log storage charge by use.
+An idle organization is close to zero, not zero: AFT keeps KMS keys, about US$ 4 per month, and log storage charges by use. AWS Config is optional, and [off here](docs/adr/0012-control-tower-without-config.md).
 
 ## Try it
 
@@ -81,7 +81,7 @@ To deploy, start with the read-only steps of the [first deployment](docs/runbook
 | | |
 | --- | --- |
 | Design | [Architecture](docs/architecture.md), [decisions](docs/adr) |
-| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [state](state/README.md), [sandbox](sandbox/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
+| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [state](state/README.md), [sandbox](sandbox/README.md), [core](core/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
 | Decide | [Regions](docs/regions.md), [costs](docs/costs.md), [network matrix](docs/network-matrix.md) |
 | Take part | [Contributing](CONTRIBUTING.md), [logo files](assets/README.md) |
 | Status | [Validation](docs/validation-status.md), [roadmap](docs/roadmap.md), [Cloudflare tests](docs/cloudflare-test-plan.md) |
@@ -106,4 +106,4 @@ Uma foundation AWS em Terraform para organizações pequenas: contas governadas 
 - **Custos**: estimados por região e por tempo ligado. O laboratório é descartável, tem limite de tempo e de custo, e nunca aplica nem destrói sozinho.
 - **Cloudflare**: opcional. WARP e Mesh como saída IPv4 são experimentos.
 
-**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone e o AFT só têm testes offline. Veja o [roadmap](docs/roadmap.md).
+**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone e o AFT, planejados sem AWS Config, ainda não foram aplicados. Veja o [roadmap](docs/roadmap.md).

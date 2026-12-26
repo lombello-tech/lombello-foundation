@@ -26,15 +26,19 @@ Last update: 2026-12-26. On AWS, only the state bucket and the sandbox exist: it
 | A root region policy can skip one account | Dry runs: the sandbox is now limited by its OU policy, and two other accounts still by the root policy |
 | The sandbox baseline, with Chile turned on | Applied, 16 resources; settings read back in the three regions; the next plan has no changes. Opting in took two and a half minutes |
 | Routes and isolation with real IPv4 traffic | First lab, us-east-1: 87 resources created in 4 minutes. Prod and nonprod do not reach each other, both reach shared, IPv6 egress works, IPv4 egress and IMDSv1 do not. 15 of 15 tests as `expected` in the last five of six rounds |
+| What the organization already has | Read-only inventory: accounts, policies, Config, GuardDuty, Inspector, trails, budgets, and leftovers of an old landing zone. Chile only in the sandbox; anomaly monitors not read |
+| `core/` can be planned | Read-only plans with real accounts and example e-mails: 20 to add, 3 to import, 3 to change (tags), 0 to destroy; and 2 to add for the landing zone, with an example OU. Not applied |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
 
 ## Not checked
 
 | What | How to check |
 | --- | --- |
-| What the organization already has | Step 1 of the [first deployment](runbooks/first-deployment.md) |
-| Creating or importing a landing zone 4.0 | Step 3 of the same page |
-| AFT 1.25.0 without a VPC, end to end | One sandbox account |
+| Applying `core/organization` | Step 2 of the [first deployment](runbooks/first-deployment.md) |
+| Creating a landing zone 4.0 without Config | Step 3 of the same page |
+| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5. No plan yet, because its accounts do not exist |
+| The audit account outside the OU of the log archive, with Config off | The same steps |
+| AFT 1.25.0 without a VPC, end to end | One test account |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
 | Lab routes and isolation in São Paulo | Lab there |

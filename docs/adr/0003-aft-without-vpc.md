@@ -18,4 +18,5 @@ By default AFT runs in a VPC with NAT gateways and interface endpoints. That is 
 
 - AFT jobs reach AWS and GitHub over the internet from AWS-managed addresses. An organization that must control that path needs the VPC.
 - The configuration must fit in a standard SSM parameter (4 KB). A precondition checks it.
+- With AWS Config off in the landing zone, AFT can create accounts only in controls-only OUs. See [ADR 0012](0012-control-tower-without-config.md).
 - AFT needs its own management account, and a deployment takes up to 30 minutes with credentials valid for at least an hour.
