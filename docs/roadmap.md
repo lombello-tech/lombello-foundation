@@ -33,5 +33,4 @@ In order. Each item says what finishes it.
 
 ## Open decisions
 
-- **Publishing**: when to make the repository public.
 - Whether the existing security account becomes the audit account.

@@ -1,0 +1,12 @@
+# Only the actions. Terraform providers follow config/aws.lock.hcl, updated by hand:
+# see CONTRIBUTING.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci

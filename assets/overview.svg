@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 576" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif"><title id="t">How the pieces fit</title><desc id="d">A pull request asks AFT for an account. The new account's VPC waits in quarantine until a reviewed change. Prod, shared and nonprod VPCs stand on one Transit Gateway hub: shared reaches both, prod and nonprod never connect. The account pipeline and the quarantine have only offline tests; the rest ran on AWS.</desc>
+<rect width="800" height="576" rx="12" fill="#15211C"/>
+<rect x="40" y="36" width="200" height="84" fill="none" stroke="#F3F6F2" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="140" y="72" font-size="22" font-weight="700" fill="#F3F6F2" text-anchor="middle">Pull request</text>
+<text x="140" y="100" font-size="17" font-weight="400" fill="#A9B7AF" text-anchor="middle">asks for an account</text>
+<rect x="300" y="36" width="200" height="84" fill="none" stroke="#F3F6F2" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="400" y="72" font-size="22" font-weight="700" fill="#F3F6F2" text-anchor="middle">AFT</text>
+<text x="400" y="100" font-size="17" font-weight="400" fill="#A9B7AF" text-anchor="middle">creates it</text>
+<rect x="560" y="36" width="200" height="84" fill="none" stroke="#F3F6F2" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="660" y="72" font-size="22" font-weight="700" fill="#F3F6F2" text-anchor="middle">New account</text>
+<text x="660" y="100" font-size="17" font-weight="400" fill="#A9B7AF" text-anchor="middle">baseline and budget</text>
+<path fill="none" stroke="#F3F6F2" stroke-width="3" d="M246.0 78.0 L285.0 78.0" stroke-dasharray="7 6"/>
+<path fill="#F3F6F2" d="M294.0 78.0 L283.2 72.8 L283.2 83.2 z"/>
+<path fill="none" stroke="#F3F6F2" stroke-width="3" d="M506.0 78.0 L545.0 78.0" stroke-dasharray="7 6"/>
+<path fill="#F3F6F2" d="M554.0 78.0 L543.2 72.8 L543.2 83.2 z"/>
+<path fill="none" stroke="#F3F6F2" stroke-width="3" d="M680.0 126.0 L680.0 167.0" stroke-dasharray="7 6"/>
+<path fill="#F3F6F2" d="M680.0 176.0 L685.2 165.2 L674.8 165.2 z"/>
+<rect x="40" y="184" width="152" height="176" fill="#F3F6F2"/>
+<text x="116" y="228" font-size="24" font-weight="700" fill="#15211C" text-anchor="middle">prod</text>
+<text x="116" y="262" font-size="18" font-weight="400" fill="#15211C" text-anchor="middle">VPCs</text>
+<text x="116" y="322" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">IPv6 out,</text>
+<text x="116" y="344" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">no NAT gateway</text>
+<rect x="224" y="184" width="152" height="176" fill="#F3F6F2"/>
+<text x="300" y="228" font-size="24" font-weight="700" fill="#15211C" text-anchor="middle">shared</text>
+<text x="300" y="262" font-size="18" font-weight="400" fill="#15211C" text-anchor="middle">VPCs</text>
+<text x="300" y="322" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">IPv6 out,</text>
+<text x="300" y="344" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">no NAT gateway</text>
+<rect x="408" y="184" width="152" height="176" fill="#F3F6F2"/>
+<text x="484" y="228" font-size="24" font-weight="700" fill="#15211C" text-anchor="middle">nonprod</text>
+<text x="484" y="262" font-size="18" font-weight="400" fill="#15211C" text-anchor="middle">VPCs</text>
+<text x="484" y="322" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">IPv6 out,</text>
+<text x="484" y="344" font-size="17" font-weight="400" fill="#15211C" text-anchor="middle">no NAT gateway</text>
+<rect x="601" y="185" width="158" height="174" fill="none" stroke="#F3F6F2" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="680" y="228" font-size="24" font-weight="700" fill="#F3F6F2" text-anchor="middle">quarantine</text>
+<text x="680" y="262" font-size="18" font-weight="400" fill="#A9B7AF" text-anchor="middle">new VPCs</text>
+<text x="680" y="322" font-size="17" font-weight="400" fill="#A9B7AF" text-anchor="middle">wait here</text>
+<text x="680" y="344" font-size="17" font-weight="400" fill="#A9B7AF" text-anchor="middle">until reviewed</text>
+<rect x="16" y="360" width="768" height="140" fill="#F2B431"/>
+<path fill="none" stroke="#15211C" stroke-width="3" d="M125.0 392.0 L291.0 392.0"/>
+<path fill="#15211C" d="M300.0 392.0 L289.2 386.8 L289.2 397.2 z"/>
+<path fill="#15211C" d="M116.0 392.0 L126.8 397.2 L126.8 386.8 z"/>
+<path fill="none" stroke="#15211C" stroke-width="3" d="M309.0 392.0 L475.0 392.0"/>
+<path fill="#15211C" d="M484.0 392.0 L473.2 386.8 L473.2 397.2 z"/>
+<path fill="#15211C" d="M300.0 392.0 L310.8 397.2 L310.8 386.8 z"/>
+<path fill="none" stroke="#15211C" stroke-width="3" stroke-dasharray="7 6" d="M116 440H272M328 440H484"/><path stroke="#15211C" stroke-width="5" d="M289 429l22 22M311 429l-22 22"/>
+<text x="300" y="482" font-size="18" font-weight="400" fill="#15211C" text-anchor="middle">prod and nonprod never connect</text>
+<text x="680" y="418" font-size="22" font-weight="700" fill="#15211C" text-anchor="middle">Network hub</text>
+<text x="680" y="446" font-size="18" font-weight="400" fill="#15211C" text-anchor="middle">Transit Gateway</text>
+<rect x="40" y="530" width="28" height="18" fill="#F3F6F2"/>
+<text x="80" y="546" font-size="18" font-weight="400" fill="#F3F6F2" text-anchor="start">ran on AWS with real traffic</text>
+<rect x="401" y="531" width="26" height="16" fill="none" stroke="#F3F6F2" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="440" y="546" font-size="18" font-weight="400" fill="#F3F6F2" text-anchor="start">offline tests only, so far</text>
+</svg>

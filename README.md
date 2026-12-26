@@ -1,12 +1,43 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-on-dark.svg">
+  <img src="assets/wordmark.svg" width="420" alt="Lombello Foundation">
+</picture>
 
 # lombello-foundation
 
+[![CI](https://github.com/lombello-tech/lombello-foundation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lombello-tech/lombello-foundation/actions/workflows/ci.yml)
+
 An AWS foundation in Terraform for small organizations: governed accounts created from Git, a network that defaults to free IPv6 egress, and paid services only when you ask for them.
 
-> **Status: phase 1, partly proven on AWS.** The state bucket and the sandbox account are in use, and the lab ran once with real traffic. The landing zone and AFT have only offline tests. See [validation status](docs/validation-status.md).
-
 *[Resumo em português](#resumo-em-português) abaixo.*
+
+## First run on AWS
+
+The lab ran once, in N. Virginia, on 26 December 2026.
+
+| | |
+| --- | --- |
+| Created | 87 resources in 4 minutes: a hub, VPCs and test hosts |
+| Tested | 15 of 15 traffic tests as expected. Prod and nonprod did not reach each other, and both reached shared |
+| Destroyed | All 87. The account matched the list made before the run |
+| Cost | US$ 0.17 to 0.35, estimated. Not yet compared with a bill |
+
+![Overview: a pull request asks AFT for an account, whose VPC waits in quarantine. Prod, shared and nonprod VPCs stand on one Transit Gateway hub. Shared reaches both. Prod and nonprod never connect.](assets/overview.svg)
+
+The hub is optional. By default each account has its own VPC, with no hourly charge.
+
+## What is proven
+
+| Part | Ran on AWS | Offline tests only |
+| --- | :---: | :---: |
+| State bucket, sandbox account and its limits | ✓ | |
+| Account baseline: security defaults and budget | ✓ | |
+| Hub, routes, isolation and IPv6 egress, in one account | ✓ | |
+| Creating accounts by pull request (Control Tower and AFT) | | ✓ |
+| Quarantine, and sharing the hub between accounts | | ✓ |
+| Lab in Chile and São Paulo | | ✓ |
+
+Offline means `terraform test` with a mocked AWS. Details and gaps: [validation status](docs/validation-status.md).
 
 ## What it does
 
@@ -52,6 +83,7 @@ To deploy, start with the read-only steps of the [first deployment](docs/runbook
 | Design | [Architecture](docs/architecture.md), [decisions](docs/adr) |
 | Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [state](state/README.md), [sandbox](sandbox/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
 | Decide | [Regions](docs/regions.md), [costs](docs/costs.md), [network matrix](docs/network-matrix.md) |
+| Take part | [Contributing](CONTRIBUTING.md), [logo files](assets/README.md) |
 | Status | [Validation](docs/validation-status.md), [roadmap](docs/roadmap.md), [Cloudflare tests](docs/cloudflare-test-plan.md) |
 
 | Modules | |
