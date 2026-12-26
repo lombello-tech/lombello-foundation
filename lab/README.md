@@ -38,6 +38,13 @@ The probes test IPv4 between VPCs. IPv6 between VPCs is on the [roadmap](../docs
 
 ## Notes
 
+- `--probes` needs 6 vCPUs, and a new account may allow only 5: the third instance would fail halfway. Check each region you use, and ask for 8 if needed:
+
+  ```sh
+  aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A \
+    --query Quota.Value --region us-east-1 --profile sandbox
+  ```
+
 - Chile needs `--zones ZONE_A ZONE_B`.
 - With `--ipam`, addresses take time to return to the pool after a VPC is deleted, so `down` can take longer.
 - The state is in this folder and is not in Git. If you lose it, search the account for the tag `lab=true`.
