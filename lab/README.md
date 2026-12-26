@@ -16,7 +16,7 @@ scripts/lab.py down --profile sandbox
 
 ## What to look at
 
-After about five minutes, compare the probes with the output `expected`:
+The probes repeat the tests six times and end with `test=finished`, about ten minutes after the apply. Compare the last round with the output `expected`. The first round can show `closed` because the other instances are still starting:
 
 ```sh
 terraform -chdir=lab output -json probe_instances

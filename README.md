@@ -4,7 +4,7 @@
 
 An AWS foundation in Terraform for small organizations: governed accounts created from Git, a network that defaults to free IPv6 egress, and paid services only when you ask for them.
 
-> **Status: phase 1, not deployed yet.** The code passes its offline tests. Nothing has run on AWS. See [validation status](docs/validation-status.md).
+> **Status: phase 1, partly proven on AWS.** The state bucket and the sandbox account are in use, and the lab ran once with real traffic. The landing zone and AFT have only offline tests. See [validation status](docs/validation-status.md).
 
 *[Resumo em português](#resumo-em-português) abaixo.*
 
@@ -74,4 +74,4 @@ Uma foundation AWS em Terraform para organizações pequenas: contas governadas 
 - **Custos**: estimados por região e por tempo ligado. O laboratório é descartável, tem limite de tempo e de custo, e nunca aplica nem destrói sozinho.
 - **Cloudflare**: opcional. WARP e Mesh como saída IPv4 são experimentos.
 
-**Situação**: fase 1, com testes offline passando. Nada foi criado na AWS ainda. Próximo passo: inventário somente leitura da organização e o primeiro laboratório. Veja o [roadmap](docs/roadmap.md).
+**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone e o AFT só têm testes offline. Veja o [roadmap](docs/roadmap.md).
