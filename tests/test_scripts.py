@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import re
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -228,9 +229,14 @@ class Repository(unittest.TestCase):
             self.assertRegex(body, r"(?m)^  region +=", f"{kind}.{name} has no region")
 
     def test_only_example_accounts_and_addresses(self):
-        for path in ROOT.rglob("*"):
-            if not path.is_file() or {".git", ".terraform", ".tools", "__pycache__"} & set(path.parts):
-                continue
+        # Files Git ignores may hold real values, such as backend_override.tf.
+        listed = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.split("\0")
+        paths = [ROOT / name for name in listed if name and (ROOT / name).is_file()]
+        self.assertGreater(len(paths), 50)
+        for path in paths:
             if path.suffix not in {".tf", ".hcl", ".md", ".json", ".py", ".tftpl", ".yml"} or path.name.endswith((".lock.hcl", "tfvars.json")):
                 continue
             text = path.read_text()
