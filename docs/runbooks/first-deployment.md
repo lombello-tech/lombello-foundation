@@ -29,11 +29,12 @@ Decide from the results:
 | --- | --- |
 | A landing zone | Compare its manifest with the output `manifest`. Import it; do not create another |
 | Config recorders | Only matter if you turn Config on. Then management and service integration accounts cannot have them, and other accounts need a request to AWS Support |
-| Config trusted access in the organization | AWS asks to [turn it off before setup](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html), without saying whether that applies with Config off. It affects an organization aggregator |
+| Config trusted access in the organization | AWS asks to [turn it off before setup](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html), without saying whether that applies with Config off. We turned it off. It stops organization aggregators: see [core](../../core/README.md#order) |
+| Stack sets named `AWSControlTowerBP-*` | Left by an earlier landing zone. Control Tower tries to delete them and their stacks. Check which accounts they point to first |
 | Roles named `AWSControlTower*` | Left by an earlier landing zone. Set `adopt_service_roles` in [`core/`](../../core/README.md) |
 | GuardDuty, anomaly monitors | Add `guardduty` or `cost_anomaly_detection` to `existing` |
 | Budgets | Keep or remove them by hand; every request creates its own budget |
-| A security account | Decide whether it becomes the audit account. With Config off we expect it can stay where it is, which is untested. With Config on it must sit in the same OU as the log archive, directly under the root |
+| A security account | Decide whether it becomes the audit account. With Config off it can stay where it is for the landing zone; AFT is untested. With Config on it must sit in the same OU as the log archive, directly under the root |
 
 ## 2. State
 

@@ -7,7 +7,7 @@ The permanent part of the organization: the accounts, OUs and roles that Control
 | `organization/` | OUs `Security`, `AFT` and `Nonprod` with their limits; the log archive and AFT management accounts; the roles of Control Tower; one role in the audit account |
 | `landing-zone/` | Landing zone 4.0 with every integration off, and one control on each workload OU |
 
-Both run in the management account. **Nothing here has been applied yet.**
+Both run in the management account. Both were applied once, on 26 December 2026: see [validation status](../docs/validation-status.md). AFT, which uses them, was not.
 
 Neither folder has a fixed charge. The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
 
@@ -34,9 +34,20 @@ Each step ends with a plan that a person reads and applies.
 
 2. In `organization/`, plan and apply.
 3. Check the limits of the new OUs and accounts, as in step 2 of [the sandbox](../sandbox/README.md#order).
-4. AWS says the management account [cannot have trusted access for AWS Config](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html) when a landing zone is created. It does not say whether that also applies with Config off. Turning it off affects an organization aggregator, so decide this one on its own.
+4. Turn off trusted access for AWS Config. AWS says the management account [cannot have it](https://docs.aws.amazon.com/controltower/latest/userguide/getting-started-prereqs.html) when a landing zone is created. It does not say whether that also applies with Config off, and we did not try with it on.
+
+   This stops every organization aggregator, so decide it on its own. A delegated administrator of Config must be removed first:
+
+   ```sh
+   aws organizations deregister-delegated-administrator --profile MANAGEMENT \
+     --account-id ACCOUNT_ID --service-principal config.amazonaws.com
+   aws organizations disable-aws-service-access --profile MANAGEMENT \
+     --service-principal config.amazonaws.com
+   ```
+
+   Then look for stack sets named `AWSControlTowerBP-*`, left by an earlier landing zone. Control Tower tries to delete them and their stacks while it creates the new one. Check that they point to no account still in use.
 5. In `landing-zone/`, put the output `workload_ou_arns` of step 2 in `terraform.tfvars`. Plan with `manage_landing_zone = false` and read the manifest.
-6. Set `manage_landing_zone = true`, plan and apply.
+6. Set `manage_landing_zone = true`, plan and apply. It took 13 minutes here. Control Tower also creates a Service Catalog portfolio for Account Factory, which this project does not use.
 7. Continue with AFT, in the [first deployment](../docs/runbooks/first-deployment.md). The output `account_ids` has the format `examples/aft-bootstrap` expects.
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.

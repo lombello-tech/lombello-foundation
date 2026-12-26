@@ -33,7 +33,8 @@ The hub is optional. By default each account has its own VPC, with no hourly cha
 | State bucket, sandbox account and its limits | ✓ | |
 | Account baseline: security defaults and budget | ✓ | |
 | Hub, routes, isolation and IPv6 egress, in one account | ✓ | |
-| Creating accounts by pull request (Control Tower and AFT) | | ✓ |
+| Control Tower landing zone without AWS Config, and its accounts | ✓ | |
+| Creating accounts by pull request (AFT) | | ✓ |
 | Quarantine, and sharing the hub between accounts | | ✓ |
 | Lab in Chile and São Paulo | | ✓ |
 
@@ -106,4 +107,4 @@ Uma foundation AWS em Terraform para organizações pequenas: contas governadas 
 - **Custos**: estimados por região e por tempo ligado. O laboratório é descartável, tem limite de tempo e de custo, e nunca aplica nem destrói sozinho.
 - **Cloudflare**: opcional. WARP e Mesh como saída IPv4 são experimentos.
 
-**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone e o AFT, planejados sem AWS Config, ainda não foram aplicados. Veja o [roadmap](docs/roadmap.md).
+**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone foi criada sem AWS Config. O AFT, que cria contas por pull request, ainda não foi aplicado. Veja o [roadmap](docs/roadmap.md).
