@@ -44,30 +44,35 @@ If an existing policy is adopted, all of its statements show as changed, because
 
 ## 3. Test the limits
 
-Do not go on without this step. Use a role in the audit account, and a policy that denies nothing real:
+Do not go on without this step. With the management account, create a policy that denies nothing real:
 
 ```sh
-aws organizations create-policy --profile AUDIT --type SERVICE_CONTROL_POLICY \
+aws organizations create-policy --profile MANAGEMENT --type SERVICE_CONTROL_POLICY \
   --name delegation-test --description "Delete me" \
   --tags Key=foundation-owner,Value=security \
   --content '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"braket:CancelJob","Resource":"*"}]}'
 ```
 
+Then use a role in the audit account:
+
 | From the audit account | Expected |
 | --- | --- |
-| Create the policy above | Works |
-| Create one without the tag | Denied |
+| Update the test policy | Works |
 | Attach it to a workload OU, then detach it | Works |
-| Attach it to `Security`, to the root, or to the audit account | Denied |
+| Remove its tag `foundation-owner` | Denied |
+| Create another policy, with or without the tag | Denied |
+| Attach the test policy to `Security`, to the root, or to the audit account | Denied |
 | Add the tag `foundation-owner` to `foundation-core` | Denied |
 | Update `foundation-core` or `foundation-delegate-limits`, with its current content | Denied |
 | Give a permission set access to the AFT management account | Denied |
+| Change a test permission set that the management account assigned to the AFT management account, then provision it to all accounts | Denied for that account |
 | Create a group in Identity Center | Denied |
 | List the policies of a workload OU | Works |
+| Create a Security Hub policy without attaching it, then delete it | Works, as before |
 
-Use calls that change nothing if they are allowed by mistake. Do not test by detaching a real policy or by turning a policy type off: for those, read the delegation policy. Delete the test policy, and any group or assignment that was created by mistake.
+Use calls that change nothing if they are allowed by mistake. Do not test by detaching a real policy or by turning a policy type off: for those, read the delegation policy. Delete the test policy, the test permission set and its assignment, and any group or assignment that was created by mistake.
 
-If a call that should be denied works, stop, and block the account as in [going back](#going-back). Fix the delegation before the next step.
+If a call that should be denied works, stop, and block the account as in [going back](#going-back). Fix the delegation before the next step. The exception is the permission set test: if it is not denied, follow the rule in [ADR 0013](../adr/0013-delegated-policies-and-access.md#consequences) for access to core accounts.
 
 ## 4. Hand over
 
@@ -79,7 +84,7 @@ To see what it would import, fill `adopt` in `core/security/terraform.tfvars` an
 
 ## A new organization
 
-The limits must reach an OU before its first account. Without a handover to do, the order is: OUs and delegation in `core/organization`, policies in `core/security`, then the first account. `core/organization` still creates the workload policies itself today, so nothing is left open.
+The order is the same. `core/organization` creates the OUs with their policies, so the limits are there before the first account.
 
 ## Going back
 

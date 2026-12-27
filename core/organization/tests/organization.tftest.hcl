@@ -147,10 +147,17 @@ run "delegates_policies_only_by_tag_and_ou" {
   assert {
     condition = alltrue([
       for s in jsondecode(output.delegation.policy).Statement :
-      try(s.Condition.StringEquals["aws:ResourceTag/foundation-owner"], s.Condition.StringEquals["aws:RequestTag/foundation-owner"], "") == "security"
+      try(s.Condition.StringEquals["aws:ResourceTag/foundation-owner"], "") == "security"
       if anytrue([for r in s.Resource : strcontains(r, "service_control_policy")]) && anytrue([for a in s.Action : !can(regex(":(List|Describe)", a))])
     ])
     error_message = "Every change to a service control policy needs the tag. Without it, the audit account could change its own limits."
+  }
+  assert {
+    condition = length([
+      for s in jsondecode(output.delegation.policy).Statement : s.Sid
+      if anytrue([for r in s.Resource : strcontains(r, "service_control_policy")]) && length(setintersection(s.Action, ["organizations:CreatePolicy", "organizations:DeletePolicy"])) > 0
+    ]) == 0
+    error_message = "The management account creates and deletes service control policies."
   }
   assert {
     condition = alltrue([

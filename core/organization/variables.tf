@@ -81,8 +81,8 @@ variable "adopt_service_roles" {
 
 variable "delegation" {
   description = <<-EOT
-    Let the audit account manage the service control policies of the workload OUs,
-    and Identity Center for member accounts. Null leaves both in the management
+    Let the audit account edit and attach the service control policies of the workload OUs,
+    and manage Identity Center for member accounts. Null leaves both in the management
     account. An organization has one delegation policy: if it exists, adopt it, or
     the apply replaces it.
 

@@ -42,7 +42,8 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 
 | What | How to check |
 | --- | --- |
-| The limits of the delegation: tag, OU, and access to the core accounts | [Runbook](runbooks/delegation.md), step 3. AWS documents each condition; the combination was not tried |
+| The limits of the delegation: tag, OU, and access to the core accounts | [Runbook](runbooks/delegation.md), step 3. AWS does not say whether tag conditions work in a delegation policy |
+| A permission set edited from the audit account does not reach a core account | The same step |
 | `core/security` with credentials of the audit account | After the delegation is applied |
 | An account from AFT with a VPC | A second pull request for the test account |
 | Changing an account, or removing its request, by pull request | The same account. A second run with no changes was not checked either |

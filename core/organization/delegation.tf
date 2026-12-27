@@ -84,23 +84,15 @@ locals {
   ]
 
   # Attaching needs both: a policy with the tag, and one of these OUs.
+  # No create: AWS requires TagResource to create a policy with tags, and that
+  # permission would also let the audit account claim a policy that exists.
+  # No delete, because it could not create the policy again.
   delegation_scp = [
-    {
-      Sid      = "CreateTaggedServiceControlPolicies"
-      Effect   = "Allow"
-      Action   = ["organizations:CreatePolicy"]
-      Resource = [local.scp_arn]
-      Condition = { StringEquals = merge(
-        { "organizations:PolicyType" = "SERVICE_CONTROL_POLICY" },
-        { for k, v in local.delegated_tag : "aws:RequestTag/${k}" => v },
-      ) }
-    },
     {
       Sid    = "ChangeTaggedServiceControlPolicies"
       Effect = "Allow"
       Action = [
         "organizations:AttachPolicy",
-        "organizations:DeletePolicy",
         "organizations:DetachPolicy",
         "organizations:UpdatePolicy",
       ]

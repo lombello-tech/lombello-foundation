@@ -24,7 +24,9 @@ variable "region" {
 
 variable "guardrails" {
   description = <<-EOT
-    Service control policies by name. Each becomes foundation-<name>.
+    Service control policies by name. Each becomes foundation-<name>. This account
+    cannot create or delete them: the management account creates each one, with the
+    tag foundation-owner = security, and adopt brings it here.
 
     ou_ids                OUs by name, among those core/organization delegates.
     allowed_regions       Must include every region the landing zone governs.
