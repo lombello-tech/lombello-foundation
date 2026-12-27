@@ -9,7 +9,7 @@ The permanent part of the organization: the accounts, OUs and roles that Control
 | `aft/` | Account Factory for Terraform 1.25.0, without a VPC |
 | `security/` | Optional: the workload policies and access, managed from the audit account |
 
-The first three run in the management account. Each was applied on 26 December 2026: see [validation status](../docs/validation-status.md). `aft/` was removed the same day, after its tests, so it has no cost here now. `security/` was not applied: it is the last step of the [delegation](../docs/runbooks/delegation.md).
+The first three run in the management account, and `security/` in the audit account. Each was applied on 26 December 2026: see [validation status](../docs/validation-status.md). `aft/` was removed the same day, after its tests, so it has no cost here now. `security/` is the last step of the [delegation](../docs/runbooks/delegation.md).
 
 Only `aft/` has a fixed charge: [five KMS keys](../docs/costs.md#what-the-permanent-foundation-costs). The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
 
@@ -70,5 +70,5 @@ Each step ends with a plan that a person reads and applies.
   2. In `core/aft/`, save a plan with `terraform plan -destroy -out=FILE` and read it.
   3. Empty the AFT buckets, versions included: the state, the pipeline artifacts, and the two with access logs, last. Terraform stops on a bucket that is not empty.
   4. Apply the saved plan. The five keys wait 30 days before they are deleted.
-  5. Look for what the pipelines created outside this state: here, the state machine and the role `aft-account-provisioning-customizations`. The four repositories and the GitHub app also stay.
+  5. Look for what the pipelines created outside this state: here, the state machine `aft-account-provisioning-customizations` and its role, which we deleted by hand. The four repositories and the GitHub app also stay.
 - **Audit account**: removing the role `AWSControlTowerExecution` takes away the access of AFT, and nothing else in that account changes.

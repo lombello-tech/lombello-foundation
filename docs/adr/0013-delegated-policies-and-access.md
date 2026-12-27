@@ -1,6 +1,6 @@
 # 0013. Workload policies and access managed from the audit account
 
-Date: 2026-12-26. Status: accepted. The delegation is applied and its limits were tested on a real organization. The handover is not applied.
+Date: 2026-12-26. Status: accepted. Applied on a real organization, with the handover, after its limits were tested.
 
 ## Context
 
