@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and AFT. AFT created one test account. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
+Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and the delegation to the audit account. AFT and its one test account were tested, then removed. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -27,7 +27,13 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | A root region policy can skip one account | Dry runs: the sandbox is now limited by its OU policy, and two other accounts still by the root policy |
 | The sandbox baseline, with Chile turned on | Applied, 16 resources; settings read back in the three regions; the next plan has no changes. Opting in took two and a half minutes |
 | Routes and isolation with real IPv4 traffic | First lab, us-east-1: 87 resources created in 4 minutes. Prod and nonprod do not reach each other, both reach shared, IPv6 egress works, IPv4 egress and IMDSv1 do not. 15 of 15 tests as `expected` in the last five of six rounds |
-| Delegation to the audit account: plans only, nothing applied | Real plans of `core/organization` and `sandbox/organization`: the existing delegation is adopted, nothing is destroyed. `core/security`, planned from a copy with management credentials and an empty state: 8 imports, one new assignment, nothing recreated |
+| Delegation to the audit account and its limits | Applied: 2 imported, 2 added, 3 changed, 0 destroyed; the next plans have no changes. The audit account changes tagged workload policies and gives access to workload accounts. AWS refused every other call of the [runbook](runbooks/delegation.md): core policies, core OUs, core accounts, groups, creating and deleting policies, and removing the tag |
+| An edited permission set does not reach a core account | Provisioned from the audit account to one core account, and to all accounts: both refused. The edit stays saved until the management account applies the permission set |
+| `core/security` with credentials of the audit account | Plan only, from copies of the states: 8 imports, one change (a session goes from four hours to one), nothing destroyed |
+| An account from AFT with a VPC | Dual-stack, two private subnets, IPv6 egress only; no NAT gateway, public IPv4 or endpoint |
+| Changing an account by pull request | The budget and an account tag changed and the VPC was removed, after starting the customizations by hand |
+| Removing a request by pull request | AFT deleted the pipeline and the record of the account. The account, its baseline and its budget stayed |
+| The IMDSv2 limit on `Nonprod` | Dry runs in that VPC: refused by the OU policy with IMDSv1 allowed, accepted with IMDSv2 only |
 | What the organization already has | Read-only inventory: accounts, policies, Config, GuardDuty, Inspector, trails, budgets, and leftovers of an old landing zone. Chile only in the sandbox; anomaly monitors not read |
 | `core/organization`: OUs, limits, two accounts and roles | Applied: 20 added, 3 imported, 3 changed, 0 destroyed. The next plan has no changes |
 | Limits in the log archive and AFT management accounts | Dry runs in us-east-1 and sa-east-1: refused without IMDSv2 by the OU policy, accepted with it. Inspector is off in both |
@@ -36,18 +42,15 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | AFT 1.25.0 without a VPC, on a landing zone without Config | Applied. Both pipelines passed with no requests, then the merge of one pull request created an account in `Nonprod`: about 10 minutes from merge to baseline. The landing zone stayed active and without drift. [ADR 0012](adr/0012-control-tower-without-config.md) |
 | AFT with the audit account outside the OU of the log archive | The same run |
 | The baseline in an account from AFT | Read back in us-east-1 and sa-east-1: IMDSv2 and EBS encryption by default, access analyzer, S3 public access block, budget with its alerts, tags. No VPC, NAT gateway or Config recorder. GuardDuty is on through the enrollment of the organization, not the baseline |
+| AFT is removed completely | Destroyed: 386 resources, no errors. The four accounts were then searched in us-east-1 and sa-east-1, except Parameter Store in the management account, where the read was denied. Left: a state machine and a role that an AFT pipeline had created, and five keys waiting 30 days. The landing zone is active and without drift, and the other folders plan no changes |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
 
 ## Not checked
 
 | What | How to check |
 | --- | --- |
-| The limits of the delegation: tag, OU, and access to the core accounts | [Runbook](runbooks/delegation.md), step 3. AWS does not say whether tag conditions work in a delegation policy |
-| A permission set edited from the audit account does not reach a core account | The same step |
-| `core/security` with credentials of the audit account | After the delegation is applied |
-| An account from AFT with a VPC | A second pull request for the test account |
-| Changing an account, or removing its request, by pull request | The same account. A second run with no changes was not checked either |
-| The IMDSv2 limit on `Nonprod` | An account there with a VPC: without one, the dry run stops before the policy |
+| The handover of the policies to `core/security` | [Runbook](runbooks/delegation.md), step 4. Rehearsed on copies of the states |
+| A second run of the customizations with no changes | Another account from AFT |
 | The region limit of `Nonprod`, the log archive and AFT management | A role that the policies do not exempt. Here a policy on the root also refuses other regions, so the error must name the policy of the OU |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |

@@ -114,6 +114,9 @@ resource "aws_organizations_policy" "scp" {
   tags        = merge(var.tags, each.value.tags)
 
   lifecycle {
+    # Also stops a handover that forgot to remove the policy from the state.
+    prevent_destroy = true
+
     precondition {
       condition     = length(local.statements[each.key]) > 0
       error_message = "Guardrail ${each.key} turns every rule off."

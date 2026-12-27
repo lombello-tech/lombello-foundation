@@ -30,7 +30,7 @@ resource "aws_organizations_organizational_unit" "sandbox" {
 module "guardrails" {
   source = "../../modules/organization-guardrails"
 
-  guardrails = {
+  guardrails = var.guardrail_handed_over ? {} : {
     sandbox = {
       targets                  = { sandbox = aws_organizations_organizational_unit.sandbox.id }
       allowed_regions          = var.allowed_regions

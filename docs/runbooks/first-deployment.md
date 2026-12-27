@@ -54,6 +54,6 @@ The examples use local state, for reading and planning. Before the first apply, 
 
 ## Going back
 
-- Guardrails: remove the target. The effect is immediate.
+- Guardrails: remove the target. The effect is immediate. The policy itself stays: Terraform refuses to delete it.
 - An attachment: set `readiness = {}` to return it to quarantine.
 - The landing zone and accounts: not reversible in practice. That is why they come after the others and are never automated.

@@ -1,6 +1,6 @@
 # Delegate workload policies and access
 
-Gives the audit account the workload policies and the access to workload accounts. [ADR 0013](../adr/0013-delegated-policies-and-access.md) says what it may do and why. **This was not run yet**: only the plans were read.
+Gives the audit account the workload policies and the access to workload accounts. [ADR 0013](../adr/0013-delegated-policies-and-access.md) says what it may do and why. Steps 1 to 3 were run on a real organization on 26 December 2026, and every test had the expected result. Step 4 was rehearsed on copies of the states.
 
 Each step ends with a plan that a person reads and applies.
 
@@ -76,15 +76,31 @@ If a call that should be denied works, stop, and block the account as in [going 
 
 ## 4. Hand over
 
-This needs a second change to the code, which does not exist yet: `core/organization` and `sandbox/organization` forget the workload policies and the assignments without destroying them, and `core/security` imports them.
+Now `core/security` takes what exists, and the other folders forget it. Two states must never manage the same policy, so forgetting comes first. In between, nothing on AWS changes.
 
-**Until then, do not apply `core/security` with policies or assignments that another folder manages.** Two states would change the same thing.
+1. Fill `core/security/terraform.tfvars`, with `adopt`, and plan with a role in the audit account. The plan must create and destroy nothing. Any change it shows is a difference between your values and AWS: for example, a permission set with `AdministratorAccess` gets one hour.
 
-To see what it would import, fill `adopt` in `core/security/terraform.tfvars` and plan. The plan must create only what is new.
+2. Set `handed_over = true` inside `delegation` in `core/organization`. In `sandbox/organization`, set `guardrail_handed_over = true` and remove `people`.
+
+3. Plan both. **They must fail with `Instance cannot be destroyed`**: the state still has the policies. Take them out of the state, which does not touch AWS:
+
+   ```sh
+   # core/organization, one attachment for each OU of workload_ou_names
+   terraform state rm \
+     'module.guardrails.aws_organizations_policy.scp["workloads"]' \
+     'module.guardrails.aws_organizations_policy_attachment.scp["workloads|Nonprod"]'
+
+   # sandbox/organization
+   terraform state rm module.guardrails 'aws_ssoadmin_account_assignment.people[0]'
+   ```
+
+4. Plan both again. Only outputs may change. If a resource would be destroyed, stop. Then apply.
+
+5. Apply `core/security`, remove `adopt` from its values, and plan again: no changes.
 
 ## A new organization
 
-The order is the same. `core/organization` creates the OUs with their policies, so the limits are there before the first account.
+The order is the same. `core/organization` creates the OUs with their policies, so the limits are there before the first account. The handover comes after, and is optional.
 
 ## Going back
 

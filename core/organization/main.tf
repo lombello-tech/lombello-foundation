@@ -66,17 +66,19 @@ module "guardrails" {
   source = "../../modules/organization-guardrails"
 
   guardrails = {
-    core = {
-      targets                  = local.core_ou_ids
-      allowed_regions          = var.allowed_regions
-      deny_expensive_purchases = true
-    }
-    workloads = {
-      targets                  = local.workload_ou_ids
-      allowed_regions          = var.allowed_regions
-      deny_expensive_purchases = true
-      tags                     = var.delegation == null ? {} : local.delegated_tag
-    }
+    for k, g in {
+      core = {
+        targets                  = local.core_ou_ids
+        allowed_regions          = var.allowed_regions
+        deny_expensive_purchases = true
+      }
+      workloads = {
+        targets                  = local.workload_ou_ids
+        allowed_regions          = var.allowed_regions
+        deny_expensive_purchases = true
+        tags                     = var.delegation == null ? {} : local.delegated_tag
+      }
+    } : k => g if k == "core" || !try(var.delegation.handed_over, false)
   }
 
   tags = local.tags

@@ -136,7 +136,7 @@ def render():
         "These charge by use, so an idle organization pays little, but not always zero:",
         "",
         "- **AWS Config** charges US$ 0.003 for each configuration item recorded. It is the main recurring charge of a landing zone with Config on.",
-        "- **AFT without a VPC** keeps five KMS keys: US$ 5 per month in the first year, 10 in the second and 15 from the third, because AFT rotates them and AWS charges for the first two rotations of each. CodeBuild minutes and requests are extra, on each run. With its default VPC, NAT gateways and endpoints it idles near US$ 290 per month in us-east-1.",
+        "- **AFT without a VPC** keeps five KMS keys: US$ 5 per month in the first year, 10 in the second and 15 from the third, because AFT rotates them and AWS charges for the first two rotations of each. CodeBuild minutes and requests are extra, on each run. AFT can be [removed between uses](../core/README.md#going-back). With its default VPC, NAT gateways and endpoints it idles near US$ 290 per month in us-east-1.",
         "- **CloudTrail and Config logs** use S3 storage.",
         "- **GuardDuty, AWS Backup, IPAM Advanced and flow logs** are off until you turn them on.",
         "",
