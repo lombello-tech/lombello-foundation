@@ -48,6 +48,7 @@ Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, acc
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
 | [Temporary access](adr/0014-temporary-access.md), in a sandbox account | An Identity Center role works as approver, from a phone. Approved: opened, and closed by itself after 15 minutes; then a new credential was refused. Rejected and expired: the step that gives access did not run. Canceled while open: closed in 4 seconds. A request that failed also closed the access. Two approved requests ended at the deadline of the first. The requester was refused when approving, canceling, choosing another version or runbook, and entering the group. A rejection ends the runbook as `Failed`, an expiry as `TimedOut`. A target of `unattended_targets` opened in seconds without an approval and closed by itself |
 | Temporary access as the only way to administer an account | Three more accounts, the management account included. In each one: a request was approved, and with no permanent administrator left in the account a new credential worked while the access was open. After it closed, a new credential was refused. With the permanent access to the management account gone, the next request still opened |
+| The second lock of temporary access | A person was put in the sandbox group by hand, with no request to take them out. The entry started the lock, which removed them 18 minutes later. A new credential worked before that and was refused after. A lock started 4 minutes earlier left the membership alone, because it was not 15 minutes old yet |
 
 ## Not checked
 
@@ -58,7 +59,7 @@ Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, acc
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
 | Lab routes and isolation in São Paulo | Lab there |
-| [Temporary access](adr/0014-temporary-access.md): the second lock removing an access that the request left open; line breaks in the message about a request that did not end well | A run that stops before closing; the next request that is rejected |
+| [Temporary access](adr/0014-temporary-access.md): line breaks in the message about a request that did not end well | The next request that is rejected |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |
 | Chile: latency, NAT gateway price, a running lab | [Regions](regions.md) |
