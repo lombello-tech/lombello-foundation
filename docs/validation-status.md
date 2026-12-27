@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and the delegation to the audit account. AFT and its one test account were tested, then removed. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
+Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and the delegation to the audit account. AFT and its one test account were tested, then removed. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -46,6 +46,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | The baseline in an account from AFT | Read back in us-east-1 and sa-east-1: IMDSv2 and EBS encryption by default, access analyzer, S3 public access block, budget with its alerts, tags. No VPC, NAT gateway or Config recorder. GuardDuty is on through the enrollment of the organization, not the baseline |
 | AFT is removed completely | Destroyed: 386 resources, no errors. The four accounts were then searched in us-east-1 and sa-east-1, except Parameter Store in the management account, where the read was denied. A state machine and a role that an AFT pipeline had created were left, and we deleted them by hand. Five keys wait 30 days. The landing zone is active and without drift, and the other folders plan no changes |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
+| [Temporary access](adr/0014-temporary-access.md), in a sandbox account | An Identity Center role works as approver, from a phone. Approved: opened, and closed by itself after 15 minutes; then a new credential was refused. Rejected and expired: the step that gives access did not run. Canceled while open: closed in 4 seconds. A request that failed also closed the access. Two approved requests ended at the deadline of the first. The requester was refused when approving, canceling, choosing another version or runbook, and entering the group. A rejection ends the runbook as `Failed`, an expiry as `TimedOut` |
 
 ## Not checked
 
@@ -56,7 +57,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
 | Lab routes and isolation in São Paulo | Lab there |
-| [Temporary access](adr/0014-temporary-access.md): an Identity Center role as approver, and removal after a rejection, a cancellation and a failure | A request to a sandbox account for each case |
+| [Temporary access](adr/0014-temporary-access.md): the second lock removing an access that the request left open; opening without an approval; line breaks in the message about a request that did not end well | A run that stops before closing; a request to a target of `unattended_targets`; the next request that is rejected |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |
 | Chile: latency, NAT gateway price, a running lab | [Regions](regions.md) |
