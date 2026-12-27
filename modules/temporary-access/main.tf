@@ -8,7 +8,20 @@ locals {
   ssm       = "arn:${local.partition}:ssm:${data.aws_region.current.region}:${local.account}"
 
   groups  = { for k, g in aws_identitystore_group.this : k => g.group_id }
-  payload = { store = var.identity_store_id, user = var.requester_user_id, groups = local.groups }
+  payload = { store = var.identity_store_id, user = var.requester_user_id, groups = local.groups, minutes = var.open_minutes }
+
+  # The page where a request is answered or canceled. {id} is the request.
+  url = coalesce(var.request_url, "https://${data.aws_region.current.region}.console.aws.amazon.com/systems-manager/automation/execution/{id}?region=${data.aws_region.current.region}")
+
+  notify = var.notification_topic_arn != null
+  request = merge(local.payload, { target = "{{ Target }}" }, { for k, v in {
+    topic      = var.notification_topic_arn
+    messages   = { for k in ["requested", "opened", "closed"] : k => var.messages[k] }
+    reason     = "{{ Reason }}"
+    url        = replace(local.url, "{id}", "{{ automation:EXECUTION_ID }}")
+    utc_offset = var.utc_offset_hours
+    expires    = var.approval_minutes
+  } : k => v if local.notify })
 
   script = {
     Runtime = "python3.11"
@@ -25,7 +38,8 @@ resource "aws_identitystore_group" "this" {
 }
 
 # The requester chooses a target and writes a reason. The person, the groups and the
-# approvers are fixed here.
+# approvers are fixed here. Nothing opens in silence: without the messages, the request
+# stops before the approval, or closes what it opened.
 resource "aws_ssm_document" "request" {
   name            = "${var.name}-request"
   document_type   = "Automation"
@@ -38,10 +52,26 @@ resource "aws_ssm_document" "request" {
     assumeRole    = aws_iam_role.runbook.arn
     parameters = {
       Target = { type = "String", description = "Where", allowedValues = sort(var.targets) }
-      Reason = { type = "String", description = "What for, 10 to 200 characters", allowedPattern = "^[a-zA-Z0-9À-ÿ .,:/#()_-]{10,200}$" }
+      Reason = { type = "String", description = "What for, 10 to 200 characters", allowedPattern = "^[a-zA-Z0-9À-ÿ .,#()_-]{10,200}$" }
     }
-    mainSteps = [
-      {
+    mainSteps = concat(
+      # Without a match it goes on to the next step, which asks.
+      [for step in [{
+        name   = "route"
+        action = "aws:branch"
+        inputs = {
+          Choices = [for t in sort(var.unattended_targets) : { NextStep = "grant", Variable = "{{ Target }}", StringEquals = t }]
+          Default = "ask"
+        }
+      }] : step if length(var.unattended_targets) > 0],
+      [for step in [{
+        name           = "ask"
+        action         = "aws:executeScript"
+        timeoutSeconds = 60
+        onFailure      = "Abort"
+        inputs         = merge(local.script, { Handler = "ask", InputPayload = local.request })
+      }] : step if local.notify],
+      [{
         name           = "approve"
         action         = "aws:approve"
         timeoutSeconds = var.approval_minutes * 60
@@ -51,31 +81,31 @@ resource "aws_ssm_document" "request" {
           Approvers            = var.approver_arns
           MinRequiredApprovals = 1
         }
-      },
-      {
-        name           = "grant"
-        action         = "aws:executeScript"
-        timeoutSeconds = 60
-        onFailure      = "step:revoke"
-        onCancel       = "step:revoke"
-        inputs         = merge(local.script, { Handler = "grant", InputPayload = merge(local.payload, { target = "{{ Target }}" }) })
-      },
-      {
-        name      = "wait"
-        action    = "aws:sleep"
-        onFailure = "step:revoke"
-        onCancel  = "step:revoke"
-        inputs    = { Duration = "PT${var.open_minutes}M" }
-      },
-      {
-        name           = "revoke"
-        action         = "aws:executeScript"
-        timeoutSeconds = 60
-        maxAttempts    = 3
-        isEnd          = true
-        inputs         = merge(local.script, { Handler = "revoke", InputPayload = merge(local.payload, { target = "{{ Target }}" }) })
-      },
-    ]
+        },
+        {
+          name           = "grant"
+          action         = "aws:executeScript"
+          timeoutSeconds = 60
+          onFailure      = "step:revoke"
+          onCancel       = "step:revoke"
+          inputs         = merge(local.script, { Handler = "grant", InputPayload = local.request })
+        },
+        {
+          name      = "wait"
+          action    = "aws:sleep"
+          onFailure = "step:revoke"
+          onCancel  = "step:revoke"
+          inputs    = { Duration = "PT${var.open_minutes}M" }
+        },
+        {
+          name           = "revoke"
+          action         = "aws:executeScript"
+          timeoutSeconds = 60
+          maxAttempts    = 3
+          isEnd          = true
+          inputs         = merge(local.script, { Handler = "revoke", InputPayload = local.request })
+      }],
+    )
   })
 }
 
@@ -103,7 +133,7 @@ resource "aws_ssm_document" "sweep" {
         timeoutSeconds = 120
         maxAttempts    = 3
         isEnd          = true
-        inputs         = merge(local.script, { Handler = "sweep", InputPayload = merge(local.payload, { minutes = var.open_minutes }) })
+        inputs         = merge(local.script, { Handler = "sweep", InputPayload = merge(local.payload, { for k, v in { topic = var.notification_topic_arn, messages = { swept = var.messages.swept } } : k => v if local.notify }) })
       },
     ]
   })
@@ -144,6 +174,16 @@ resource "aws_iam_role_policy" "runbook" {
         [for k in sort(keys(local.groups)) : "arn:${local.partition}:identitystore:::group/${local.groups[k]}"],
       )
     }]
+  })
+}
+
+resource "aws_iam_role_policy" "notify" {
+  count = local.notify ? 1 : 0
+  name  = "notify"
+  role  = aws_iam_role.runbook.name
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "sns:Publish", Resource = var.notification_topic_arn }]
   })
 }
 
@@ -204,23 +244,33 @@ resource "aws_iam_role_policy" "events" {
   })
 }
 
+# What the runbooks cannot tell by themselves: that they were rejected, expired, canceled
+# or failed. It lists the good ends, so that an unknown status also warns.
 resource "aws_cloudwatch_event_rule" "status" {
-  count       = var.notification_topic_arn == null ? 0 : 1
+  count       = local.notify ? 1 : 0
   name        = "${var.name}-status"
-  description = "Every change of a temporary access request, and failures of the second lock"
+  description = "A temporary access request, or the second lock, did not end well"
   tags        = var.tags
   event_pattern = jsonencode({
     source      = ["aws.ssm"]
     detail-type = ["EC2 Automation Execution Status-change Notification"]
-    detail = { "$or" = [
-      { Definition = [aws_ssm_document.request.name] },
-      { Definition = [aws_ssm_document.sweep.name], Status = [{ anything-but = ["Success", "InProgress"] }] },
-    ] }
+    detail = {
+      Definition = [aws_ssm_document.request.name, aws_ssm_document.sweep.name]
+      Status     = [{ anything-but = ["Pending", "InProgress", "Waiting", "Cancelling", "Success"] }]
+    }
   })
 }
 
 resource "aws_cloudwatch_event_target" "status" {
-  count = var.notification_topic_arn == null ? 0 : 1
+  count = local.notify ? 1 : 0
   rule  = aws_cloudwatch_event_rule.status[0].name
   arn   = var.notification_topic_arn
+
+  input_transformer {
+    input_paths = { id = "$.detail.ExecutionId", runbook = "$.detail.Definition", status = "$.detail.Status" }
+    # One quoted line. jsonencode would escape the < and > of the variables.
+    input_template = "\"${replace(replace(replace(replace(replace(replace(
+      var.messages.unfinished, "{url}", local.url), "{id}", "<id>"), "{runbook}", "<runbook>"), "{status}", "<status>"),
+    "\"", "\\\""), "\n", "\\n")}\""
+  }
 }

@@ -54,6 +54,10 @@ run "the_requester_only_chooses_target_and_reason" {
     error_message = "The requester must not be able to start an old version."
   }
   assert {
+    condition     = strcontains(output.approver_policy, "StopAutomationExecution")
+    error_message = "The approver must be able to cancel an access."
+  }
+  assert {
     condition     = !strcontains(output.approver_policy, "StartAutomationExecution")
     error_message = "The approver must not be able to start a request."
   }
@@ -68,9 +72,79 @@ run "the_role_reaches_only_its_groups" {
 
 run "topic_is_optional" {
   assert {
-    condition     = length(aws_cloudwatch_event_rule.status) == 0
-    error_message = "No topic, no rule."
+    condition     = length(aws_cloudwatch_event_rule.status) == 0 && length(aws_iam_role_policy.notify) == 0
+    error_message = "No topic, no rule and no permission to publish."
   }
+}
+
+run "tells_before_asking" {
+  variables {
+    notification_topic_arn = "arn:aws:sns:us-east-1:111111111111:security"
+    request_url            = "https://example.com/{id}?a=1&b=2"
+  }
+  assert {
+    condition     = [for s in jsondecode(aws_ssm_document.request.content).mainSteps : s.name] == ["ask", "approve", "grant", "wait", "revoke"]
+    error_message = "The message goes out before the approval."
+  }
+  assert {
+    condition     = jsondecode(aws_ssm_document.request.content).mainSteps[0].onFailure == "Abort"
+    error_message = "A request that cannot be told must stop."
+  }
+  assert {
+    condition     = jsondecode(aws_ssm_document.request.content).mainSteps[0].inputs.InputPayload.url == "https://example.com/{{ automation:EXECUTION_ID }}?a=1&b=2"
+    error_message = "The link must open this request."
+  }
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.notify[0].policy).Statement[0].Resource == "arn:aws:sns:us-east-1:111111111111:security"
+    error_message = "The runbook must publish to this topic only."
+  }
+  assert {
+    condition     = aws_cloudwatch_event_target.status[0].input_transformer[0].input_template == "\"A temporary access runbook ended as <status>: <runbook>\\nhttps://example.com/<id>?a=1&b=2\""
+    error_message = "EventBridge needs one quoted line, with its own variables."
+  }
+}
+
+run "only_the_chosen_targets_open_without_approval" {
+  variables {
+    notification_topic_arn = "arn:aws:sns:us-east-1:111111111111:security"
+    unattended_targets     = ["sandbox"]
+  }
+  assert {
+    condition     = [for s in jsondecode(aws_ssm_document.request.content).mainSteps : s.name] == ["route", "ask", "approve", "grant", "wait", "revoke"]
+    error_message = "What the route does not know must go on to the approval."
+  }
+  assert {
+    condition = jsondecode(aws_ssm_document.request.content).mainSteps[0].inputs == {
+      Choices = [{ NextStep = "grant", Variable = "{{ Target }}", StringEquals = "sandbox" }]
+      Default = "ask"
+    }
+    error_message = "Only the chosen target may skip the approval."
+  }
+}
+
+run "rejects_opening_in_silence" {
+  command = plan
+  variables {
+    unattended_targets = ["sandbox"]
+  }
+  expect_failures = [var.unattended_targets]
+}
+
+run "rejects_unknown_unattended_target" {
+  command = plan
+  variables {
+    notification_topic_arn = "arn:aws:sns:us-east-1:111111111111:security"
+    unattended_targets     = ["prod"]
+  }
+  expect_failures = [var.unattended_targets]
+}
+
+run "rejects_link_without_the_request" {
+  command = plan
+  variables {
+    request_url = "https://example.com/"
+  }
+  expect_failures = [var.request_url]
 }
 
 run "rejects_wildcard_approver" {

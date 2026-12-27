@@ -50,16 +50,19 @@ class Store:
             rows[:] = [m for m in rows if m["MembershipId"] != MembershipId]
 
 
-class Membership(unittest.TestCase):
+class Runbook(unittest.TestCase):
     event = {"store": "d-1", "user": "u", "groups": {"dev": "g-dev", "sandbox": "g-sandbox"}, "target": "dev", "minutes": 15}
 
-    def run_with(self, handler, store):
-        with mock.patch.dict(sys.modules, {"boto3": mock.Mock(client=lambda _: store)}):
+    def run_with(self, handler, store, sns=None, **extra):
+        clients = {"identitystore": store, "sns": sns}
+        with mock.patch.dict(sys.modules, {"boto3": mock.Mock(client=clients.get)}):
             spec = importlib.util.spec_from_file_location("membership", SCRIPT)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
-            return getattr(module, handler)(self.event, None)
+            return getattr(module, handler)(self.event | extra, None)
 
+
+class Membership(Runbook):
     def test_grant_adds_the_fixed_person_to_the_target_group(self):
         store = Store({})
         self.run_with("grant", store)
@@ -90,6 +93,59 @@ class Membership(unittest.TestCase):
 
     def test_a_membership_removed_by_the_other_runbook_is_not_an_error(self):
         self.assertEqual(self.run_with("revoke", Store({"g-dev": [{"MembershipId": "x"}]}, gone=("x",))), {"removed": 0})
+
+
+class Messages(Runbook):
+    extra = {
+        "topic": "arn:topic",
+        "reason": "Fix the budget",
+        "url": "https://example.com/id",
+        "utc_offset": -3,
+        "expires": 30,
+        "messages": {
+            "requested": {"subject": "Open {target}?", "body": "{minutes} min {url} {reason}"},
+            "opened": {"subject": "{target} open until {until}", "body": "{url} {reason}"},
+            "closed": {"subject": "{target} closed", "body": "-"},
+            "swept": {"subject": "Second lock", "body": "{removed}"},
+        },
+    }
+
+    def tell(self, handler, store=None, **extra):
+        sns = mock.Mock()
+        self.run_with(handler, store, sns, **(self.extra | extra))
+        return [(c.kwargs["Subject"], c.kwargs["Message"]) for c in sns.publish.call_args_list]
+
+    def test_the_request_carries_the_link_and_the_reason(self):
+        self.assertEqual(self.tell("ask"), [("Open dev?", "30 min https://example.com/id Fix the budget")])
+
+    def test_a_second_approval_tells_when_the_first_one_ends(self):
+        opened = datetime(2026, 1, 1, 12, 50, tzinfo=timezone.utc)
+        store = Store({"g-dev": [{"MembershipId": "first", "CreatedAt": opened}]})
+        self.assertEqual(self.tell("grant", store)[0][0], "dev open until 10:05")
+
+    def test_the_opening_is_told_after_it_happened(self):
+        store = Store({})
+        self.assertRegex(self.tell("grant", store)[0][0], r"^dev open until \d\d:\d\d$")
+        self.assertEqual(len(store.created), 1)
+
+    def test_an_opening_that_cannot_be_told_fails_the_step(self):
+        # The runbook goes from a failed grant to the revoke step.
+        with self.assertRaises(RuntimeError):
+            self.run_with("grant", Store({}), mock.Mock(publish=mock.Mock(side_effect=RuntimeError)), **self.extra)
+
+    def test_access_closes_even_if_it_cannot_be_told(self):
+        store = Store({"g-dev": [{"MembershipId": "x"}]})
+        with self.assertRaises(RuntimeError):
+            self.run_with("revoke", store, mock.Mock(publish=mock.Mock(side_effect=RuntimeError)), **self.extra)
+        self.assertEqual(store.members, {"g-dev": []})
+
+    def test_the_second_lock_only_tells_when_it_had_to_act(self):
+        self.assertEqual(self.tell("sweep", Store({"g-dev": [], "g-sandbox": []})), [])
+        self.assertEqual(self.tell("sweep", Store({"g-dev": [{"MembershipId": "x"}], "g-sandbox": []})), [("Second lock", "1")])
+
+    def test_a_long_subject_is_cut(self):
+        messages = {"requested": {"subject": "x" * 200, "body": "-"}}
+        self.assertEqual(len(self.tell("ask", messages=messages)[0][0]), 99)
 
 
 if __name__ == "__main__":
