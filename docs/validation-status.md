@@ -11,6 +11,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | 180 network combinations | Evaluated by Terraform; the document is generated |
 | A request arrives intact in the account | Test in `modules/vended-account`, through the JSON that AFT stores |
 | The lab costs what the estimate says it contains | Test in `lab/` against `costs/scenarios.json` |
+| The script that opens and closes temporary access | Unit tests with a fake Identity Center |
 | Limits of `lab.py` | Unit tests with a fake Terraform |
 | Landing zone manifest | Checked once, by hand, against the JSON schema AWS publishes for 4.0, in four integration sets |
 | The same checks on GitHub | The four CI jobs passed on the first pull request, without AWS credentials |
@@ -55,6 +56,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
 | Lab routes and isolation in São Paulo | Lab there |
+| [Temporary access](adr/0014-temporary-access.md): an Identity Center role as approver, and removal after a rejection, a cancellation and a failure | A request to a sandbox account for each case |
 | RAM sharing by OU and cross-account acceptance | Two accounts |
 | IPAM allocation and release | Lab with `--ipam` |
 | Chile: latency, NAT gateway price, a running lab | [Regions](regions.md) |

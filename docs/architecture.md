@@ -53,6 +53,7 @@ Modules without a provider hold rules and can be tested in seconds. The others c
 | `landing-zone` | Management | Builds the landing zone 4.0 manifest, and applies it if asked |
 | `organization-guardrails` | Management or audit | Service control policies for chosen OUs |
 | `identity-center` | Management or audit | Permission sets and group assignments |
+| `temporary-access` | Management | Access to an account on request, approved by another user, for minutes: [ADR 0014](adr/0014-temporary-access.md) |
 | `account-profile` | none (rules) | Turns a short request into the configuration of an account |
 | `vended-account` | Each account | Applies the baseline and the VPC |
 | `account-baseline` | Each account | Security defaults, budget, opt-in GuardDuty and Backup |
