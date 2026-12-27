@@ -79,6 +79,47 @@ variable "adopt_service_roles" {
   nullable    = false
 }
 
+variable "policies" {
+  description = <<-EOT
+    Organization policies written by hand, by a name of your choice. For what
+    modules/organization-guardrails does not cover, such as a limit on the root.
+    On the root, a mistake reaches every member account at once: try a new policy
+    on a test OU first.
+
+    name       Name in AWS Organizations.
+    type       SERVICE_CONTROL_POLICY, INSPECTOR_POLICY, SECURITYHUB_POLICY and so on. The type must be on.
+    content    The policy, in JSON.
+    targets    Root, OU or account IDs.
+    adopt_id   ID of a policy that exists, to import it with every attachment in targets. Remove it after the apply.
+  EOT
+  type = map(object({
+    name        = string
+    type        = optional(string, "SERVICE_CONTROL_POLICY")
+    content     = string
+    targets     = set(string)
+    description = optional(string, "")
+    tags        = optional(map(string), {})
+    adopt_id    = optional(string)
+  }))
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = alltrue([for p in values(var.policies) : can(jsondecode(p.content))])
+    error_message = "The content of one of the policies is not valid JSON."
+  }
+
+  validation {
+    condition     = alltrue(flatten([for p in values(var.policies) : [for t in p.targets : can(regex("^(r-[0-9a-z]{4,32}|ou-[0-9a-z]{4,32}-[0-9a-z]{8,32}|[0-9]{12})$", t))]]))
+    error_message = "Targets are root, OU or account IDs."
+  }
+
+  validation {
+    condition     = alltrue([for p in values(var.policies) : !contains(keys(p.tags), "foundation-owner")])
+    error_message = "foundation-owner gives a policy to the audit account. These stay in the management account."
+  }
+}
+
 variable "delegation" {
   description = <<-EOT
     Let the audit account edit and attach the service control policies of the workload OUs,
