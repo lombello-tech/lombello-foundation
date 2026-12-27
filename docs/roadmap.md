@@ -12,25 +12,22 @@ In order. Each item says what finishes it.
 6. **[Core](../core/README.md)**: OUs with guardrails, the log archive and AFT management accounts, and roles. Done.
 7. **Landing zone 4.0** without AWS Config, in the same folder. Done: active, without drift.
 8. **AFT**, with one test account from request to baseline. Done: [ADR 0012](adr/0012-control-tower-without-config.md) holds. Left: an account with a VPC.
+9. **Policies and access from the audit account**: [ADR 0013](adr/0013-delegated-policies-and-access.md). The code is ready and not applied. Left: apply it, [test the limits](runbooks/delegation.md), then hand over what exists.
 
 ## Then: a complete network
 
-9. **IPv6 between VPCs** through the hub, with routes from known prefixes.
-10. **DNS** in the network account, which phase 1 does not include: private zones shared with Route 53 Profiles, and Resolver rules.
-11. **Private endpoints**, central or per VPC, with a cost comparison.
-12. **Centralized IPv4 egress** with NAT gateways in the hub, for many small VPCs.
-13. **Cloudflare Tunnel** example with a real `cloudflared` host.
-14. **Two regions**: hubs peered between São Paulo, Chile and Virginia.
-15. **Logs**: a central bucket for VPC flow logs, and log retention per profile. Today flow logs are opt-in and need a bucket that already exists.
+10. **IPv6 between VPCs** through the hub, with routes from known prefixes.
+11. **DNS** in the network account, which phase 1 does not include: private zones shared with Route 53 Profiles, and Resolver rules.
+12. **Private endpoints**, central or per VPC, with a cost comparison.
+13. **Centralized IPv4 egress** with NAT gateways in the hub, for many small VPCs.
+14. **Cloudflare Tunnel** example with a real `cloudflared` host.
+15. **Two regions**: hubs peered between São Paulo, Chile and Virginia.
+16. **Logs**: a central bucket for VPC flow logs, and log retention per profile. Today flow logs are opt-in and need a bucket that already exists.
 
 ## Later: experiments and polish
 
-16. **WARP and Mesh** experiments, by the [test plan](cloudflare-test-plan.md).
-17. **Organization-wide** GuardDuty, Security Hub and Backup, still opt-in.
-18. **OpenTofu** in CI.
-19. **Automatic lab expiry**, only if approved. See [ADR 0009](adr/0009-lab-cost-guardrails.md).
-20. **Versioned module releases** with a changelog.
-
-## Open decisions
-
-- Which account manages service control policies and Identity Center. Today both are managed from the management account. AWS lets a member account do most of it.
+17. **WARP and Mesh** experiments, by the [test plan](cloudflare-test-plan.md).
+18. **Organization-wide** GuardDuty, Security Hub and Backup, still opt-in.
+19. **OpenTofu** in CI.
+20. **Automatic lab expiry**, only if approved. See [ADR 0009](adr/0009-lab-cost-guardrails.md).
+21. **Versioned module releases** with a changelog.

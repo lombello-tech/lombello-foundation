@@ -27,6 +27,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | A root region policy can skip one account | Dry runs: the sandbox is now limited by its OU policy, and two other accounts still by the root policy |
 | The sandbox baseline, with Chile turned on | Applied, 16 resources; settings read back in the three regions; the next plan has no changes. Opting in took two and a half minutes |
 | Routes and isolation with real IPv4 traffic | First lab, us-east-1: 87 resources created in 4 minutes. Prod and nonprod do not reach each other, both reach shared, IPv6 egress works, IPv4 egress and IMDSv1 do not. 15 of 15 tests as `expected` in the last five of six rounds |
+| Delegation to the audit account: plans only, nothing applied | Real plans of `core/organization` and `sandbox/organization`: the existing delegation is adopted, nothing is destroyed. `core/security`, planned from a copy with management credentials and an empty state: 8 imports, one new assignment, nothing recreated |
 | What the organization already has | Read-only inventory: accounts, policies, Config, GuardDuty, Inspector, trails, budgets, and leftovers of an old landing zone. Chile only in the sandbox; anomaly monitors not read |
 | `core/organization`: OUs, limits, two accounts and roles | Applied: 20 added, 3 imported, 3 changed, 0 destroyed. The next plan has no changes |
 | Limits in the log archive and AFT management accounts | Dry runs in us-east-1 and sa-east-1: refused without IMDSv2 by the OU policy, accepted with it. Inspector is off in both |
@@ -41,6 +42,8 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 
 | What | How to check |
 | --- | --- |
+| The limits of the delegation: tag, OU, and access to the core accounts | [Runbook](runbooks/delegation.md), step 3. AWS documents each condition; the combination was not tried |
+| `core/security` with credentials of the audit account | After the delegation is applied |
 | An account from AFT with a VPC | A second pull request for the test account |
 | Changing an account, or removing its request, by pull request | The same account. A second run with no changes was not checked either |
 | The IMDSv2 limit on `Nonprod` | An account there with a VPC: without one, the dry run stops before the policy |

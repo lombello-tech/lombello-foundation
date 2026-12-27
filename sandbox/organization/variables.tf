@@ -55,6 +55,13 @@ variable "disable_inspector" {
   nullable    = false
 }
 
+variable "delegate_guardrail" {
+  description = "Tag the policy so that the audit account may change it. Does nothing without the delegation of core/organization."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "people" {
   description = "Existing Identity Center group and permission set for daily use of the account. Null gives no one access through Identity Center."
   type = object({

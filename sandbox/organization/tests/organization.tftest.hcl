@@ -15,8 +15,9 @@ variables {
   account_email         = "aws+sandbox@example.com"
 
   # The defaults, repeated so that a local terraform.tfvars does not reach the tests.
-  disable_inspector = false
-  people            = null
+  disable_inspector  = false
+  delegate_guardrail = false
+  people             = null
 }
 
 run "account_is_permanent_and_inside_the_ou" {
@@ -80,4 +81,12 @@ run "rejects_a_bad_email" {
     account_email = "sandbox"
   }
   expect_failures = [var.account_email]
+}
+
+run "tags_the_policy_only_when_delegated" {
+  command = plan
+  assert {
+    condition     = !contains(keys(module.guardrails.tags["sandbox"]), "foundation-owner")
+    error_message = "Delegation is opt-in."
+  }
 }

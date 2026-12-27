@@ -7,3 +7,8 @@ output "documents" {
   description = "Policy documents, to review or simulate before attaching."
   value       = { for k, p in aws_organizations_policy.scp : k => p.content }
 }
+
+output "tags" {
+  description = "Tags of each policy."
+  value       = { for k, p in aws_organizations_policy.scp : k => p.tags }
+}

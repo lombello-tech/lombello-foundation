@@ -10,6 +10,8 @@ variable "guardrails" {
     require_imdsv2              Deny instances that accept IMDSv1.
     protect_account_defaults    Deny turning off encryption and public access blocks.
     deny_expensive_purchases    Deny reservations, savings plans and other commitments.
+    defaults_role_names         Added to the variable of the same name, for this policy only.
+    tags                        Added to tags, for this policy only.
   EOT
   type = map(object({
     targets                  = map(string)
@@ -19,12 +21,19 @@ variable "guardrails" {
     require_imdsv2           = optional(bool, true)
     protect_account_defaults = optional(bool, true)
     deny_expensive_purchases = optional(bool, false)
+    defaults_role_names      = optional(set(string), [])
+    tags                     = optional(map(string), {})
   }))
   nullable = false
 
   validation {
     condition     = alltrue(flatten([for g in values(var.guardrails) : [for t in values(g.targets) : can(regex("^(ou-[0-9a-z]{4,32}-[0-9a-z]{8,32}|[0-9]{12})$", t))]]))
     error_message = "Targets are OU or account IDs. Attaching to the root is not supported: one mistake there locks out every account."
+  }
+
+  validation {
+    condition     = alltrue([for g in values(var.guardrails) : !contains(g.defaults_role_names, "*")])
+    error_message = "Exempting every role leaves the account defaults unprotected."
   }
 
   validation {
