@@ -51,8 +51,8 @@ Modules without a provider hold rules and can be tested in seconds. The others c
 | Module | Account | What it does |
 | --- | --- | --- |
 | `landing-zone` | Management | Builds the landing zone 4.0 manifest, and applies it if asked |
-| `organization-guardrails` | Management | Service control policies for chosen OUs |
-| `identity-center` | Management | Permission sets and group assignments |
+| `organization-guardrails` | Management or audit | Service control policies for chosen OUs |
+| `identity-center` | Management or audit | Permission sets and group assignments |
 | `account-profile` | none (rules) | Turns a short request into the configuration of an account |
 | `vended-account` | Each account | Applies the baseline and the VPC |
 | `account-baseline` | Each account | Security defaults, budget, opt-in GuardDuty and Backup |
@@ -61,6 +61,8 @@ Modules without a provider hold rules and can be tested in seconds. The others c
 | `network-hub` | Network | Transit Gateway, segments, sharing, IPAM, pipeline role |
 | `network-attachment` | Network | Moves an attachment from quarantine to its segment |
 | `cidr-registry` | none (rules) | Address plan without overlaps |
+
+The audit account can manage the workload policies and access, if asked: [ADR 0013](adr/0013-delegated-policies-and-access.md).
 
 The stacks that call these modules in a real organization are in [`core/`](../core/README.md) and [`sandbox/`](../sandbox/README.md).
 
@@ -74,4 +76,5 @@ The stacks that call these modules in a real organization are in [`core/`](../co
 | Duplicating a service that exists | `existing` in the baseline, `manage = false` in the landing zone |
 | A paid service nobody asked for | Charged controls are off by default |
 | Destroying the core with the lab | Separate state and account, tag check, `prevent_destroy` |
+| The audit account loosening its own limits | It changes only tagged policies, on workload OUs. Not tried on AWS yet |
 | Applying to the wrong account | `allowed_account_ids` in the lab and the examples |

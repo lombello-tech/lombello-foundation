@@ -78,3 +78,34 @@ variable "adopt_service_roles" {
   default     = false
   nullable    = false
 }
+
+variable "delegation" {
+  description = <<-EOT
+    Let the audit account edit and attach the service control policies of the workload OUs,
+    and manage Identity Center for member accounts. Null leaves both in the management
+    account. An organization has one delegation policy: if it exists, adopt it, or
+    the apply replaces it.
+
+    adopt_policy_id         ID of the existing delegation policy, such as rp-1234567890.
+    adopt_identity_center   The audit account is already the delegated administrator of Identity Center.
+    extra_ou_ids            OUs of other configurations, such as the sandbox, by name.
+    security_policy_types   Organization policies the audit account already manages for security services.
+  EOT
+  type = object({
+    adopt_policy_id       = optional(string)
+    adopt_identity_center = optional(bool, false)
+    extra_ou_ids          = optional(map(string), {})
+    security_policy_types = optional(set(string), [])
+  })
+  default = null
+
+  validation {
+    condition     = alltrue([for id in values(try(var.delegation.extra_ou_ids, {})) : can(regex("^ou-[0-9a-z]{4,32}-[0-9a-z]{8,32}$", id))])
+    error_message = "extra_ou_ids has OU IDs only. On the root or on an account, the audit account could remove its own limits."
+  }
+
+  validation {
+    condition     = !contains(try(var.delegation.security_policy_types, []), "SERVICE_CONTROL_POLICY")
+    error_message = "security_policy_types gives access to every OU and account. Service control policies are delegated by OU instead."
+  }
+}

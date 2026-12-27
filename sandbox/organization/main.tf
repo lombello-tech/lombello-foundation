@@ -35,6 +35,7 @@ module "guardrails" {
       targets                  = { sandbox = aws_organizations_organizational_unit.sandbox.id }
       allowed_regions          = var.allowed_regions
       deny_expensive_purchases = true
+      tags                     = var.delegate_guardrail ? { foundation-owner = "security" } : {}
     }
   }
 

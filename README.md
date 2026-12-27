@@ -83,7 +83,7 @@ To deploy, start with the read-only steps of the [first deployment](docs/runbook
 | | |
 | --- | --- |
 | Design | [Architecture](docs/architecture.md), [decisions](docs/adr) |
-| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [state](state/README.md), [sandbox](sandbox/README.md), [core](core/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
+| Use | [Configuration](docs/configuration.md), [first deployment](docs/runbooks/first-deployment.md), [delegation](docs/runbooks/delegation.md), [state](state/README.md), [sandbox](sandbox/README.md), [core](core/README.md), [lab](lab/README.md), [AFT repositories](aft/README.md) |
 | Decide | [Regions](docs/regions.md), [costs](docs/costs.md), [network matrix](docs/network-matrix.md) |
 | Take part | [Contributing](CONTRIBUTING.md), [logo files](assets/README.md) |
 | Status | [Validation](docs/validation-status.md), [roadmap](docs/roadmap.md), [Cloudflare tests](docs/cloudflare-test-plan.md) |

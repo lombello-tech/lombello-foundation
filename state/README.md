@@ -28,7 +28,9 @@ Anyone who can read the bucket can read the state. Keep it in an account few peo
 | `sandbox/account/` | `sandbox/account/terraform.tfstate` |
 | `core/organization/` | `core/organization/terraform.tfstate` |
 | `core/landing-zone/` | `core/landing-zone/terraform.tfstate` |
+| `core/aft/` | `core/aft/terraform.tfstate` |
+| `core/security/` | `core/security/terraform.tfstate` |
 
-The backend uses the credentials you run Terraform with, and enters the bucket's account only if `assume_role` is in the file. It ignores the role of the provider. For the sandbox and core folders, use the management account's credentials.
+The backend uses the credentials you run Terraform with, and enters the bucket's account only if `assume_role` is in the file. It ignores the role of the provider. For the sandbox and core folders, use the management account's credentials. `core/security/` is the exception: it is meant for credentials of the audit account.
 
 Terraform refuses to destroy the bucket. To recover an old state, restore an earlier version of the object.

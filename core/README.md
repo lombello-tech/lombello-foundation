@@ -7,8 +7,9 @@ The permanent part of the organization: the accounts, OUs and roles that Control
 | `organization/` | OUs `Security`, `AFT` and `Nonprod` with their limits; the log archive and AFT management accounts; the roles of Control Tower; one role in the audit account |
 | `landing-zone/` | Landing zone 4.0 with every integration off, and one control on each workload OU |
 | `aft/` | Account Factory for Terraform 1.25.0, without a VPC |
+| `security/` | Optional: the workload policies and access, managed from the audit account |
 
-All run in the management account. Each was applied once, on 26 December 2026: see [validation status](../docs/validation-status.md).
+The first three run in the management account. Each was applied once, on 26 December 2026: see [validation status](../docs/validation-status.md). `security/` was not applied: it needs the [delegation](../docs/runbooks/delegation.md) first.
 
 Only `aft/` has a fixed charge: [five KMS keys](../docs/costs.md#what-the-permanent-foundation-costs). The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
 
@@ -55,6 +56,8 @@ Each step ends with a plan that a person reads and applies.
 
    Without the second part the console can still show the connection as `Available`, and a pipeline then fails with `No Branch [main] found` on a private repository. Check in GitHub, under Settings, GitHub Apps. Then release the two `ct-aft-*` pipelines, which fail before this.
 10. Request one test account. See the [first deployment](../docs/runbooks/first-deployment.md). AFT reads its queue every five minutes, so nothing happens at first. The new account has no Identity Center access: with `organizations`, the `SSOUser*` fields of the request created no user and no assignment here. Give access separately.
+
+11. Optional: [delegate](../docs/runbooks/delegation.md) the workload policies and access to the audit account.
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.
 

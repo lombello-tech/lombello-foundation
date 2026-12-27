@@ -75,6 +75,7 @@ module "guardrails" {
       targets                  = local.workload_ou_ids
       allowed_regions          = var.allowed_regions
       deny_expensive_purchases = true
+      tags                     = var.delegation == null ? {} : local.delegated_tag
     }
   }
 

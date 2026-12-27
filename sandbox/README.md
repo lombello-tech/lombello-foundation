@@ -51,6 +51,8 @@ Each step ends with a plan that a person reads and applies.
 4. In `account/`, plan and apply. Turning on a region takes minutes to hours. If the session ends first, run it again: it continues from where it stopped. A multi-Region organization trail starts to record the new region by itself, a few hours later.
 5. Run [the lab](../lab/README.md) with the Identity Center profile of the account.
 
+The audit account can manage this policy later: see `delegate_guardrail` and the [delegation runbook](../docs/runbooks/delegation.md).
+
 ## Two ways in
 
 - `OrganizationAccountAccessRole` applies `account/`. It may change the security defaults, and cannot leave the allowed regions.

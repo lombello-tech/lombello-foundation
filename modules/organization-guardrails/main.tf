@@ -1,6 +1,10 @@
 locals {
-  exempt          = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(var.exempt_role_names)) : "arn:aws:iam::*:role/${r}"] } }
-  exempt_defaults = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(setunion(var.exempt_role_names, var.defaults_role_names))) : "arn:aws:iam::*:role/${r}"] } }
+  exempt = { ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(var.exempt_role_names)) : "arn:aws:iam::*:role/${r}"] } }
+  exempt_defaults = {
+    for k, g in var.guardrails : k => {
+      ArnNotLike = { "aws:PrincipalArn" = [for r in sort(tolist(setunion(var.exempt_role_names, var.defaults_role_names, g.defaults_role_names))) : "arn:aws:iam::*:role/${r}"] }
+    }
+  }
 
   # Services with a global endpoint. Denying them by region would break them.
   global_actions = [
@@ -60,7 +64,7 @@ locals {
             Effect    = "Deny"
             Action    = ["ec2:ModifyInstanceMetadataOptions", "ec2:ModifyInstanceMetadataDefaults"]
             Resource  = "*"
-            Condition = local.exempt_defaults
+            Condition = local.exempt_defaults[k]
           })
         },
         {
@@ -74,7 +78,7 @@ locals {
               "s3:PutAccountPublicAccessBlock",
             ]
             Resource  = "*"
-            Condition = local.exempt_defaults
+            Condition = local.exempt_defaults[k]
           })
         },
         {
@@ -107,7 +111,7 @@ resource "aws_organizations_policy" "scp" {
   description = "Managed by lombello-foundation"
   type        = "SERVICE_CONTROL_POLICY"
   content     = jsonencode({ Version = "2012-10-17", Statement = local.statements[each.key] })
-  tags        = var.tags
+  tags        = merge(var.tags, each.value.tags)
 
   lifecycle {
     precondition {

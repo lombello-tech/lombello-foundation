@@ -3,10 +3,13 @@ mock_provider "aws" {
   override_during = plan
 
   mock_data "aws_organizations_organization" {
-    defaults = { roots = [{ id = "r-ab12", arn = "arn", name = "Root", policy_types = [] }] }
+    defaults = { id = "o-ab12345678", roots = [{ id = "r-ab12", arn = "arn", name = "Root", policy_types = [] }] }
   }
   mock_resource "aws_organizations_organizational_unit" {
     defaults = { id = "ou-ab12-coreou01" }
+  }
+  mock_resource "aws_organizations_account" {
+    defaults = { id = "333333333333" }
   }
 }
 
@@ -28,6 +31,7 @@ variables {
   allowed_regions        = ["us-east-1", "sa-east-1"]
   disable_inspector      = false
   adopt_service_roles    = false
+  delegation             = null
 }
 
 run "accounts_are_permanent_and_aft_can_enter_them" {
@@ -115,4 +119,111 @@ run "rejects_a_core_ou_name_for_workloads" {
     workload_ou_names = ["Security"]
   }
   expect_failures = [var.workload_ou_names]
+}
+
+run "nothing_is_delegated_by_default" {
+  command = plan
+  assert {
+    condition     = output.delegation == null && length(aws_organizations_policy.delegate_limits) + length(aws_organizations_delegated_administrator.identity_center) == 0
+    error_message = "Delegation is opt-in."
+  }
+}
+
+run "delegates_policies_only_by_tag_and_ou" {
+  command = plan
+  variables {
+    delegation = {
+      extra_ou_ids          = { Sandbox = "ou-ab12-sandbox1" }
+      security_policy_types = ["SECURITYHUB_POLICY", "INSPECTOR_POLICY"]
+    }
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(output.delegation.policy).Statement :
+      s.Effect == "Allow" && s.Principal.AWS == "arn:aws:iam::222222222222:root" && !can(s.NotAction) && !can(s.NotResource)
+    ])
+    error_message = "Only the audit account, and only elements that Organizations accepts."
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(output.delegation.policy).Statement :
+      try(s.Condition.StringEquals["aws:ResourceTag/foundation-owner"], "") == "security"
+      if anytrue([for r in s.Resource : strcontains(r, "service_control_policy")]) && anytrue([for a in s.Action : !can(regex(":(List|Describe)", a))])
+    ])
+    error_message = "Every change to a service control policy needs the tag. Without it, the audit account could change its own limits."
+  }
+  assert {
+    condition = length([
+      for s in jsondecode(output.delegation.policy).Statement : s.Sid
+      if anytrue([for r in s.Resource : strcontains(r, "service_control_policy")]) && length(setintersection(s.Action, ["organizations:CreatePolicy", "organizations:DeletePolicy"])) > 0
+    ]) == 0
+    error_message = "The management account creates and deletes service control policies."
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(output.delegation.policy).Statement : (
+        can(s.Condition.StringEquals["organizations:PolicyType"]) &&
+        !contains(flatten([s.Condition.StringEquals["organizations:PolicyType"]]), "SERVICE_CONTROL_POLICY")
+      ) if anytrue([for r in s.Resource : endswith(r, ":root/o-ab12345678/*") || endswith(r, ":account/o-ab12345678/*")]) && anytrue([for a in s.Action : !can(regex(":(List|Describe)", a))])
+    ])
+    error_message = "On the root and on accounts, only the policies of the security services."
+  }
+  assert {
+    condition = toset([
+      for s in jsondecode(output.delegation.policy).Statement : s.Resource if s.Sid == "AttachServiceControlPoliciesToWorkloadOus"
+      ][0]) == toset([
+      "arn:aws:organizations::111111111111:ou/o-ab12345678/ou-ab12-coreou01",
+      "arn:aws:organizations::111111111111:ou/o-ab12345678/ou-ab12-sandbox1",
+    ])
+    error_message = "Policies are attached only to the workload OUs and the ones given."
+  }
+  assert {
+    condition     = module.guardrails.tags["workloads"]["foundation-owner"] == "security" && !contains(keys(module.guardrails.tags["core"]), "foundation-owner")
+    error_message = "The policy of the core OUs stays with the management account."
+  }
+  assert {
+    condition     = !contains(keys(aws_organizations_policy.delegate_limits[0].tags), "foundation-owner") && aws_organizations_policy_attachment.delegate_limits[0].target_id == "222222222222"
+    error_message = "The limits apply to the audit account, which cannot change them."
+  }
+}
+
+run "the_audit_account_cannot_reach_the_core_through_identity_center" {
+  command = plan
+  variables {
+    delegation = {}
+  }
+  assert {
+    condition = alltrue([
+      for a in ["identitystore:Create*", "sso-directory:Add*", "sso-directory:Update*"] :
+      contains(flatten([for s in jsondecode(output.delegation.limits).Statement : s.Action if s.Resource == ["*"]]), a)
+    ])
+    error_message = "Adding a person to a group, or changing a password, can open the management account."
+  }
+  assert {
+    condition = (
+      contains(jsondecode(output.delegation.limits).Statement[0].Resource, "arn:aws:sso:::account/111111111111") &&
+      length(jsondecode(output.delegation.limits).Statement[0].Resource) == 3
+    )
+    error_message = "The management, log archive and AFT management accounts are out of reach."
+  }
+  assert {
+    condition     = length([for s in jsondecode(output.delegation.policy).Statement : s if startswith(s.Sid, "SecurityServicesDelegatingPolicy") && s.Sid != "SecurityServicesDelegatingPolicyDescribeActions"]) == 0
+    error_message = "Security service policies are delegated only if asked."
+  }
+}
+
+run "rejects_delegating_an_account" {
+  command = plan
+  variables {
+    delegation = { extra_ou_ids = { audit = "222222222222" } }
+  }
+  expect_failures = [var.delegation]
+}
+
+run "rejects_delegating_every_service_control_policy" {
+  command = plan
+  variables {
+    delegation = { security_policy_types = ["SERVICE_CONTROL_POLICY"] }
+  }
+  expect_failures = [var.delegation]
 }
