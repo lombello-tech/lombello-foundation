@@ -79,9 +79,74 @@ variable "approval_minutes" {
 }
 
 variable "notification_topic_arn" {
-  description = "Existing SNS topic that hears about every request, in the same Region. Its policy must let EventBridge publish."
+  description = "Existing SNS topic that hears about every request, in the same Region and account. Its policy must let EventBridge publish. An encrypted topic also needs a key policy for the runbook role."
   type        = string
   default     = null
+}
+
+variable "messages" {
+  description = "Text of each e-mail. Use {target}, {reason}, {url}, {until} and {minutes}; in swept, only {removed}; in unfinished, only {status}, {runbook} and {url}. The requester writes the reason: keep it after the link and say whose words they are."
+  type = object({
+    requested = optional(object({ subject = string, body = string }), {
+      subject = "Open access to {target}?"
+      body    = "To approve or reject it, within {minutes} minutes:\n{url}\n\nReason, as the requester wrote it: {reason}"
+    })
+    opened = optional(object({ subject = string, body = string }), {
+      subject = "Access to {target} open until {until}"
+      body    = "It closes by itself. If it was not you, cancel it:\n{url}\n\nReason, as the requester wrote it: {reason}"
+    })
+    closed = optional(object({ subject = string, body = string }), {
+      subject = "Access to {target} closed"
+      body    = "No new credentials. The ones already issued work until they expire."
+    })
+    swept = optional(object({ subject = string, body = string }), {
+      subject = "Temporary access closed by the second lock"
+      body    = "Memberships removed: {removed}. The request should have done it: find out why it did not."
+    })
+    unfinished = optional(string, "A temporary access runbook ended as {status}: {runbook}\n{url}")
+  })
+  default  = {}
+  nullable = false
+}
+
+variable "request_url" {
+  description = "Page where a request is answered, with {id} in place of the request. The default is the Systems Manager console; a link of the access portal can also choose the account and the role."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.request_url == null ? true : startswith(var.request_url, "https://") && strcontains(var.request_url, "{id}")
+    error_message = "request_url starts with https:// and contains {id}."
+  }
+}
+
+variable "utc_offset_hours" {
+  description = "Time zone of the messages, as a fixed offset."
+  type        = number
+  default     = 0
+  nullable    = false
+
+  validation {
+    condition     = var.utc_offset_hours >= -12 && var.utc_offset_hours <= 14
+    error_message = "utc_offset_hours is a number from -12 to 14."
+  }
+}
+
+variable "unattended_targets" {
+  description = "Targets that open without an approval, only with a message. Any program with the requester's session can open them."
+  type        = set(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = length(setsubtract(var.unattended_targets, var.targets)) == 0
+    error_message = "unattended_targets are some of the targets."
+  }
+
+  validation {
+    condition     = length(var.unattended_targets) == 0 || var.notification_topic_arn != null
+    error_message = "A target without approval needs notification_topic_arn."
+  }
 }
 
 variable "tags" {

@@ -28,11 +28,11 @@ output "requester_policy" {
 }
 
 output "approver_policy" {
-  description = "Inline policy for the approver's permission set: read requests and answer them."
+  description = "Inline policy for the approver's permission set: read requests, answer them and cancel them. It can also cancel the second lock: AWS does not tell the two apart."
   value = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      { Sid = "Answer", Effect = "Allow", Action = "ssm:SendAutomationSignal", Resource = "${local.ssm}:automation-execution/*" },
+      { Sid = "Answer", Effect = "Allow", Action = ["ssm:SendAutomationSignal", "ssm:StopAutomationExecution"], Resource = "${local.ssm}:automation-execution/*" },
       local.follow,
     ]
   })
