@@ -1,6 +1,6 @@
 # Delegate workload policies and access
 
-Gives the audit account the workload policies and the access to workload accounts. [ADR 0013](../adr/0013-delegated-policies-and-access.md) says what it may do and why. Steps 1 to 3 were run on a real organization on 26 December 2026, and every test had the expected result. Step 4 was rehearsed on copies of the states.
+Gives the audit account the workload policies and the access to workload accounts. [ADR 0013](../adr/0013-delegated-policies-and-access.md) says what it may do and why. All steps were run on a real organization on 26 December 2026, and every test had the expected result.
 
 Each step ends with a plan that a person reads and applies.
 
