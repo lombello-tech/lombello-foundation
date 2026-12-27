@@ -61,6 +61,29 @@ Each step ends with a plan that a person reads and applies.
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.
 
+## Policies that already exist
+
+An organization often has policies written by hand, on the root or on an account. `modules/organization-guardrails` refuses both targets on purpose, but Terraform can still manage these policies, as they are. In `organization/terraform.tfvars`:
+
+```hcl
+policies = {
+  root_regions = {
+    name     = "DenyOtherRegions"
+    targets  = ["r-ab12"]
+    adopt_id = "p-ab12cd34"
+    content  = <<-JSON
+      { "Version": "2012-10-17", "Statement": [] }
+    JSON
+  }
+}
+```
+
+1. Copy the name, the description, the tags, the JSON and **every** target from `aws organizations describe-policy`, `list-tags-for-resource` and `list-targets-for-policy`. A target you leave out stays attached, and Terraform does not know about it.
+2. Plan. It must say `0 to add, 0 to change, 0 to destroy`. Any change is a difference in your copy: fix the copy, not the policy.
+3. Apply, then remove `adopt_id`.
+
+Leave out the policies named `aws-guardrails-*`: they belong to Control Tower. The contents usually have account IDs and role names, so keep them out of a public repository.
+
 ## Going back
 
 - **Accounts, OUs and service roles**: Terraform refuses to destroy them. The limits can be taken off an OU, and that takes effect at once. The policies themselves stay.

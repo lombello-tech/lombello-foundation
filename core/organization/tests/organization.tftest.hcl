@@ -32,6 +32,7 @@ variables {
   disable_inspector      = false
   adopt_service_roles    = false
   delegation             = null
+  policies               = {}
 }
 
 run "accounts_are_permanent_and_aft_can_enter_them" {
@@ -237,4 +238,57 @@ run "keeps_only_the_core_policy_after_the_handover" {
     condition     = keys(output.guardrails) == ["core"] && length(aws_organizations_policy.delegate_limits) == 1
     error_message = "core/security has the workload policies, and the limits of the audit account stay here."
   }
+}
+
+run "custom_policies_are_adopted_with_their_attachments" {
+  command = plan
+  variables {
+    policies = {
+      regions = {
+        name    = "DenyOtherRegions"
+        content = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
+        targets = ["r-ab12", "444444444444"]
+      }
+      security_hub = {
+        name    = "security-hub-off"
+        type    = "SECURITYHUB_POLICY"
+        content = "{\"securityhub\":{}}"
+        targets = ["ou-ab12-workload"]
+      }
+    }
+  }
+  assert {
+    condition = toset(keys(aws_organizations_policy_attachment.custom)) == toset([
+      "regions|r-ab12", "regions|444444444444", "security_hub|ou-ab12-workload",
+    ])
+    error_message = "One attachment for each target."
+  }
+  assert {
+    condition     = length(local.adopted_policies) == 0
+    error_message = "Only policies with adopt_id are imported."
+  }
+}
+
+run "custom_policies_need_valid_json" {
+  command = plan
+  variables {
+    policies = { broken = { name = "broken", content = "{", targets = [] } }
+  }
+  expect_failures = [var.policies]
+}
+
+run "custom_policies_need_an_id_as_target" {
+  command = plan
+  variables {
+    policies = { broken = { name = "broken", content = "{}", targets = ["Root"] } }
+  }
+  expect_failures = [var.policies]
+}
+
+run "custom_policies_are_not_delegated" {
+  command = plan
+  variables {
+    policies = { broken = { name = "broken", content = "{}", targets = [], tags = { foundation-owner = "security" } } }
+  }
+  expect_failures = [var.policies]
 }

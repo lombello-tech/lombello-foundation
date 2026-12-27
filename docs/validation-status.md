@@ -36,6 +36,7 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | The IMDSv2 limit on `Nonprod` | Dry runs in that VPC: refused by the OU policy with IMDSv1 allowed, accepted with IMDSv2 only |
 | What the organization already has | Read-only inventory: accounts, policies, Config, GuardDuty, Inspector, trails, budgets, and leftovers of an old landing zone. Chile only in the sandbox; anomaly monitors not read |
 | `core/organization`: OUs, limits, two accounts and roles | Applied: 20 added, 3 imported, 3 changed, 0 destroyed. The next plan has no changes |
+| Adopting policies written by hand, on the root and on an account | Plan only: 9 policies of three types and 9 attachments to import, nothing added, changed or destroyed |
 | Limits in the log archive and AFT management accounts | Dry runs in us-east-1 and sa-east-1: refused without IMDSv2 by the OU policy, accepted with it. Inspector is off in both |
 | Landing zone 4.0 without Config | Created in 13 minutes: active, no drift, no baselines. The control on `Nonprod` is enabled. Policies on the root and the existing organization trail stayed |
 | Trusted access for Config turned off | Done before the landing zone. The delegated administrator had to be removed first. Minutes later, two of the three organization aggregators already failed to update, as expected. Turning it back on is not tested |
