@@ -99,8 +99,8 @@ run "tells_before_asking" {
     error_message = "The runbook must publish to this topic only."
   }
   assert {
-    condition     = aws_cloudwatch_event_target.status[0].input_transformer[0].input_template == "\"A temporary access runbook ended as <status>: <runbook>\\nhttps://example.com/<id>?a=1&b=2\""
-    error_message = "EventBridge needs one quoted line, with its own variables."
+    condition     = aws_cloudwatch_event_target.status[0].input_transformer[0].input_template == "\"A temporary access runbook ended as <status>: <runbook>\"\n\"https://example.com/<id>?a=1&b=2\""
+    error_message = "EventBridge needs one quoted string per line, with its own variables."
   }
 }
 

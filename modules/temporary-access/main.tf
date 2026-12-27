@@ -268,9 +268,11 @@ resource "aws_cloudwatch_event_target" "status" {
 
   input_transformer {
     input_paths = { id = "$.detail.ExecutionId", runbook = "$.detail.Definition", status = "$.detail.Status" }
-    # One quoted line. jsonencode would escape the < and > of the variables.
-    input_template = "\"${replace(replace(replace(replace(replace(replace(
-      var.messages.unfinished, "{url}", local.url), "{id}", "<id>"), "{runbook}", "<runbook>"), "{status}", "<status>"),
-    "\"", "\\\""), "\n", "\\n")}\""
+    # One quoted string per line: EventBridge sends "\n" as it is written, and the quotes too.
+    # jsonencode would escape the < and > of the variables.
+    input_template = join("\n", [for line in split("\n", replace(replace(replace(replace(
+      var.messages.unfinished, "{url}", local.url), "{id}", "<id>"), "{runbook}", "<runbook>"), "{status}", "<status>")) :
+      "\"${replace(line, "\"", "\\\"")}\"" if line != ""
+    ])
   }
 }
