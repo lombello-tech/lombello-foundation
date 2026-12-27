@@ -15,9 +15,10 @@ variables {
   account_email         = "aws+sandbox@example.com"
 
   # The defaults, repeated so that a local terraform.tfvars does not reach the tests.
-  disable_inspector  = false
-  delegate_guardrail = false
-  people             = null
+  disable_inspector     = false
+  delegate_guardrail    = false
+  guardrail_handed_over = false
+  people                = null
 }
 
 run "account_is_permanent_and_inside_the_ou" {
@@ -88,5 +89,16 @@ run "tags_the_policy_only_when_delegated" {
   assert {
     condition     = !contains(keys(module.guardrails.tags["sandbox"]), "foundation-owner")
     error_message = "Delegation is opt-in."
+  }
+}
+
+run "forgets_the_policy_after_the_handover" {
+  command = plan
+  variables {
+    guardrail_handed_over = true
+  }
+  assert {
+    condition     = output.guardrail == null && length(module.guardrails.tags) == 0
+    error_message = "Two states must not manage the same policy."
   }
 }

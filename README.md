@@ -34,8 +34,8 @@ The hub is optional. By default each account has its own VPC, with no hourly cha
 | Account baseline: security defaults and budget | ✓ | |
 | Hub, routes, isolation and IPv6 egress, in one account | ✓ | |
 | Control Tower landing zone without AWS Config, and its accounts | ✓ | |
-| Creating an account by pull request (AFT), without a VPC | ✓ | |
-| An account that AFT creates with a VPC | | ✓ |
+| Accounts by pull request (AFT): create, with or without a VPC, change, remove the request | ✓ | |
+| Workload policies and access managed from the audit account | ✓ | |
 | Quarantine, and sharing the hub between accounts | | ✓ |
 | Lab in Chile and São Paulo | | ✓ |
 
@@ -64,7 +64,7 @@ US$, on-demand prices from December 2026, without traffic. [Full tables](docs/co
 
 Chile suits workloads for which Virginia is too far and São Paulo's price is not worth it. It has limits: [choosing a region](docs/regions.md).
 
-An idle organization is close to zero, not zero: AFT keeps five KMS keys, US$ 5 per month in the first year and up to 15 from the third, and log storage charges by use. AWS Config is optional, and [off here](docs/adr/0012-control-tower-without-config.md).
+An idle organization is close to zero, not zero: AFT keeps five KMS keys, US$ 5 per month in the first year and up to 15 from the third, and log storage charges by use. AFT can be [removed](core/README.md#going-back) when you are not creating accounts. AWS Config is optional, and [off here](docs/adr/0012-control-tower-without-config.md).
 
 ## Try it
 
@@ -108,4 +108,4 @@ Uma foundation AWS em Terraform para organizações pequenas: contas governadas 
 - **Custos**: estimados por região e por tempo ligado. O laboratório é descartável, tem limite de tempo e de custo, e nunca aplica nem destrói sozinho.
 - **Cloudflare**: opcional. WARP e Mesh como saída IPv4 são experimentos.
 
-**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone foi criada sem AWS Config, e o AFT criou nela a primeira conta por pull request, com os padrões de segurança e o orçamento. Falta provar uma conta do AFT com VPC. Veja o [roadmap](docs/roadmap.md).
+**Situação**: fase 1, parte já comprovada na AWS. O bucket de state e a conta sandbox estão em uso, e o laboratório rodou uma vez com tráfego real. A landing zone foi criada sem AWS Config, e o AFT criou nela uma conta por pull request, com padrões de segurança, orçamento e VPC, e depois a mudou. Terminados os testes, o AFT e essa conta foram removidos para não gerar custo. Falta provar a quarentena e o hub entre contas. Veja o [roadmap](docs/roadmap.md).

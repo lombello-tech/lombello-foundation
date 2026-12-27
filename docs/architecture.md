@@ -76,5 +76,5 @@ The stacks that call these modules in a real organization are in [`core/`](../co
 | Duplicating a service that exists | `existing` in the baseline, `manage = false` in the landing zone |
 | A paid service nobody asked for | Charged controls are off by default |
 | Destroying the core with the lab | Separate state and account, tag check, `prevent_destroy` |
-| The audit account loosening its own limits | It changes only tagged policies, on workload OUs. Not tried on AWS yet |
+| The audit account loosening its own limits | It changes only tagged policies, on workload OUs. [Tested](runbooks/delegation.md) |
 | Applying to the wrong account | `allowed_account_ids` in the lab and the examples |

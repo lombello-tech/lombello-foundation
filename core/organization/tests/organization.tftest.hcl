@@ -227,3 +227,14 @@ run "rejects_delegating_every_service_control_policy" {
   }
   expect_failures = [var.delegation]
 }
+
+run "keeps_only_the_core_policy_after_the_handover" {
+  command = plan
+  variables {
+    delegation = { handed_over = true }
+  }
+  assert {
+    condition     = keys(output.guardrails) == ["core"] && length(aws_organizations_policy.delegate_limits) == 1
+    error_message = "core/security has the workload policies, and the limits of the audit account stay here."
+  }
+}

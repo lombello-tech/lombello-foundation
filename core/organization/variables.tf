@@ -90,12 +90,14 @@ variable "delegation" {
     adopt_identity_center   The audit account is already the delegated administrator of Identity Center.
     extra_ou_ids            OUs of other configurations, such as the sandbox, by name.
     security_policy_types   Organization policies the audit account already manages for security services.
+    handed_over             core/security manages the workload policies now. Needs a state change: docs/runbooks/delegation.md.
   EOT
   type = object({
     adopt_policy_id       = optional(string)
     adopt_identity_center = optional(bool, false)
     extra_ou_ids          = optional(map(string), {})
     security_policy_types = optional(set(string), [])
+    handed_over           = optional(bool, false)
   })
   default = null
 

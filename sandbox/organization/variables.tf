@@ -62,6 +62,13 @@ variable "delegate_guardrail" {
   nullable    = false
 }
 
+variable "guardrail_handed_over" {
+  description = "core/security manages the policy now. Needs a state change: docs/runbooks/delegation.md."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "people" {
   description = "Existing Identity Center group and permission set for daily use of the account. Null gives no one access through Identity Center."
   type = object({

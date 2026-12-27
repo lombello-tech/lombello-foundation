@@ -11,8 +11,8 @@ In order. Each item says what finishes it.
 5. **Chile check**: opted in, with zones and missing services listed. Left: latency, NAT gateway, then the lab there. Done when [regions](regions.md) has measured numbers.
 6. **[Core](../core/README.md)**: OUs with guardrails, the log archive and AFT management accounts, and roles. Done.
 7. **Landing zone 4.0** without AWS Config, in the same folder. Done: active, without drift.
-8. **AFT**, with one test account from request to baseline. Done: [ADR 0012](adr/0012-control-tower-without-config.md) holds. Left: an account with a VPC.
-9. **Policies and access from the audit account**: [ADR 0013](adr/0013-delegated-policies-and-access.md). The code is ready and not applied. Left: apply it, [test the limits](runbooks/delegation.md), then hand over what exists.
+8. **AFT**, with one test account from request to baseline. Done: [ADR 0012](adr/0012-control-tower-without-config.md) holds, also for an account with a VPC, a change and a removed request. AFT was then removed, to cost nothing.
+9. **Policies and access from the audit account**: [ADR 0013](adr/0013-delegated-policies-and-access.md). Done: applied, and the limits hold. Left: [hand over](runbooks/delegation.md#4-hand-over) what exists.
 
 ## Then: a complete network
 

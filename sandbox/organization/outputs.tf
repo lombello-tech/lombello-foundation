@@ -9,6 +9,6 @@ output "ou_id" {
 }
 
 output "guardrail" {
-  description = "Service control policy of the OU, to review or simulate."
-  value       = module.guardrails.documents["sandbox"]
+  description = "Service control policy of the OU, to review or simulate. Null after the handover."
+  value       = try(module.guardrails.documents["sandbox"], null)
 }

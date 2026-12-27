@@ -24,6 +24,20 @@ The flow of one account:
    into quarantine. A second pull request marks it ready and turns on
    `hub_routes_enabled`.
 
+**Changing a request does not run the customizations.** After the merge, AFT updates its
+record, the tags and the SSM parameter, and stops there. Start them for the account, in
+the AFT management account:
+
+```sh
+aws stepfunctions start-execution --name "change-$(date +%s)" \
+  --state-machine-arn "arn:aws:states:REGION:AFT_ACCOUNT_ID:stateMachine:aft-invoke-customizations" \
+  --input '{"include":[{"type":"accounts","target_value":["ACCOUNT_ID"]}]}'
+```
+
+**Removing a request does not remove the account.** AFT deletes the pipeline and the record
+of the account, and nothing inside it. If it has something that costs money, remove that
+first with a change to the request. Close the account in the management account.
+
 The module sources are relative paths so this repository can test them. When you copy a
 folder to its own repository, replace `../../../modules/NAME` with a Git source pinned
 to a commit.

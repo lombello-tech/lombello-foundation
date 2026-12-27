@@ -1,6 +1,6 @@
 # 0013. Workload policies and access managed from the audit account
 
-Date: 2026-12-26. Status: accepted, not applied. The plans were read on a real organization; the limits were not tried yet.
+Date: 2026-12-26. Status: accepted. The delegation is applied and its limits were tested on a real organization. The handover is not applied.
 
 ## Context
 
@@ -30,7 +30,7 @@ Three limits, all in `core/organization/delegation.tf`:
 
 The third limit exists because of groups. AWS stops a delegated administrator from giving access to the management account. It does not stop them from adding a person to a group that already has it.
 
-Handing over what exists takes two steps, in two pull requests. First the delegation and the tags, applied from the management account. Then, after the limits are tested, `core/security` adopts the policies and the assignments, and the other folders forget them. The same code cannot do both, and two states must never manage the same policy.
+Handing over what exists takes two steps, in two pull requests. First the delegation and the tags, applied from the management account. Then, after the limits are tested, the other folders forget the policies and the assignments, and `core/security` adopts them. Two states must never manage the same policy. If the state still has a policy that the code gave away, Terraform stops instead of deleting it: `modules/organization-guardrails` has `prevent_destroy` on every policy.
 
 ## Options not chosen
 
@@ -46,8 +46,9 @@ Handing over what exists takes two steps, in two pull requests. First the delega
 - The management account can always take it back: it is not limited by any of this.
 - There is one delegation policy per organization. Applying this without `adopt_policy_id` replaces an existing one without asking.
 - **A new workload policy needs both accounts**: the management account creates it with the tag, and `core/security` adopts it.
-- **Permission sets are shared by all accounts.** The audit account can edit one that also gives access to a core account. The limit denies applying it there, but we did not test an update that covers all accounts at once. AWS does refuse changes to a permission set [used in the management account](https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html). So give access to core accounts only with permission sets that are also used there.
-- AWS documents tag conditions for Organizations in IAM policies, but says nothing about them in a delegation policy. The [runbook](../runbooks/delegation.md) tests them before anything depends on them.
+- **Permission sets are shared by all accounts.** The audit account can edit one that also gives access to a core account. The limit denies applying it there, also in an update that covers all accounts at once: tested. But the edit stays saved, and reaches the core account the next time the management account applies the permission set. AWS refuses changes to a permission set [used in the management account](https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html). So give access to core accounts only with permission sets that are also used there.
+- AWS documents tag conditions for Organizations in IAM policies, but says nothing about them in a delegation policy. They work: with the tag, the audit account changed the policy; without it, it was refused. The [runbook](../runbooks/delegation.md) has the tests.
 - AWS documents only `Allow` in this policy, and refuses `NotAction` and `NotResource`. What is not listed is denied.
 - Service control policies made by hand and attached to an account, or to the root, stay in the management account.
+- **Terraform no longer deletes any service control policy of this project**, delegated or not. Detaching one still works and takes effect at once. To delete it, detach it, take it out of the state, and delete it by hand in the management account.
 - `modules/identity-center` accepts at most one hour for `AdministratorAccess`. Adopting a longer permission set shortens it.
