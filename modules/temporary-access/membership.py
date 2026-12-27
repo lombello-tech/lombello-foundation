@@ -6,11 +6,15 @@ import boto3
 
 
 def grant(event, context):
-    boto3.client("identitystore").create_group_membership(
-        IdentityStoreId=event["store"],
-        GroupId=event["groups"][event["target"]],
-        MemberId={"UserId": event["user"]},
-    )
+    client = boto3.client("identitystore")
+    try:
+        client.create_group_membership(
+            IdentityStoreId=event["store"],
+            GroupId=event["groups"][event["target"]],
+            MemberId={"UserId": event["user"]},
+        )
+    except client.exceptions.ConflictException:
+        pass  # Another request opened it first. That one closes it, for both.
 
 
 def revoke(event, context):

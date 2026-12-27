@@ -26,4 +26,5 @@ Terraform manages the groups, not who is in them, so an open access is not drift
 - **While it is open, any program on the computer can use it.** This reduces the time and the accounts exposed, not what an administrator can do.
 - **The approver must be out of reach of the requester's computer**: its own user, with a passkey or security key that is not there, and no e-mail address readable there. AWS does not compare approver and requester. The module cannot check it either.
 - **It protects nothing while permanent administrators exist.** Whoever administers the management account can change the runbooks, the groups and the approvers, and enter member accounts through `OrganizationAccountAccessRole`. Remove the permanent access last, after using this in each account, and keep the root user reachable.
+- **Two approved requests for one target share the access.** The first to open is the first to end, and it ends for both.
 - The price is US$ 0.002 per runbook step: about one cent per approved request.
