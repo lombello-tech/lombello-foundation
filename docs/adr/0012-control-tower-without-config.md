@@ -1,6 +1,6 @@
 # 0012. Control Tower and AFT without AWS Config
 
-Date: 2026-12-26. Status: accepted. The landing zone is deployed, AFT is not.
+Date: 2026-12-26. Status: accepted, and confirmed by a real run on the same day.
 
 ## Context
 
@@ -11,7 +11,7 @@ AWS documents this case in two ways that do not agree:
 - The [feature comparison](https://docs.aws.amazon.com/controltower/latest/userguide/config-integration-feature-comparison.html) lists AFT as not available with the Config integration disabled.
 - The AFT 1.25.0 guide, README and code accept controls-only OUs: OUs with an enabled control and no baseline. That is the only kind of OU a landing zone without Config can have.
 
-None of the AFT texts names a landing zone without Config. That the two fit together is our reading, and only a real run can confirm it.
+None of the AFT texts names a landing zone without Config. That the two fit together was our reading, and only a real run could confirm it. It did: see the consequences.
 
 ## Decision
 
@@ -30,8 +30,9 @@ None of the AFT texts names a landing zone without Config. That the two fit toge
 
 ## Consequences
 
-- **First result, 2026-12-26**: AWS created the landing zone with every integration off, without moving the audit account, and enabled the control on `Nonprod`. This does not show that AFT accepts it.
-- **Reading the AFT 1.25.0 code**: with every integration off it finds no service integration accounts, checks no baseline version, and accepts creating and updating accounts in a controls-only OU. We found nothing in it that needs Config. Not run yet.
+- **Landing zone, 2026-12-26**: AWS created the landing zone with every integration off, without moving the audit account, and enabled the control on `Nonprod`.
+- **AFT, 2026-12-26**: AFT 1.25.0 created an account in `Nonprod` through Organizations, from a merged pull request, and applied its baseline. The landing zone stayed active and without drift. This is one new account in one organization. AWS still lists the combination as not available, so a later version of AFT or Control Tower can refuse it: test one account after each upgrade.
+- **Why it works, from the AFT 1.25.0 code**: with every integration off it finds no service integration accounts, checks no baseline version, and accepts creating and updating accounts in a controls-only OU. We found nothing in it that needs Config.
 - No detective controls, OU baselines, Control Tower backup, managed Identity Center or drift notifications by SNS. The security defaults come from `modules/account-baseline` instead.
 - AFT takes an existing account into a controls-only OU only if it has no baseline and AFT can assume its role `AWSControlTowerExecution`. Only new accounts are planned.
-- **If AFT refuses this landing zone**, the way out is to turn Config on, with its cost and the work listed above. Stop and decide then. The accounts and OUs would still be used.
+- **If a later version refuses this landing zone**, the way out is to turn Config on, with its cost and the work listed above. Stop and decide then. The accounts and OUs would still be used.

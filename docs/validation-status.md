@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts and the landing zone. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
+Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and AFT. AFT created one test account. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -32,16 +32,19 @@ Last update: 2026-12-26. On AWS there are the state bucket, the sandbox (OU, acc
 | Limits in the log archive and AFT management accounts | Dry runs in us-east-1 and sa-east-1: refused without IMDSv2 by the OU policy, accepted with it. Inspector is off in both |
 | Landing zone 4.0 without Config | Created in 13 minutes: active, no drift, no baselines. The control on `Nonprod` is enabled. Policies on the root and the existing organization trail stayed |
 | Trusted access for Config turned off | Done before the landing zone. The delegated administrator had to be removed first. Minutes later, two of the three organization aggregators already failed to update, as expected. Turning it back on is not tested |
+| AFT 1.25.0 without a VPC, on a landing zone without Config | Applied. Both pipelines passed with no requests, then the merge of one pull request created an account in `Nonprod`: about 10 minutes from merge to baseline. The landing zone stayed active and without drift. [ADR 0012](adr/0012-control-tower-without-config.md) |
+| AFT with the audit account outside the OU of the log archive | The same run |
+| The baseline in an account from AFT | Read back in us-east-1 and sa-east-1: IMDSv2 and EBS encryption by default, access analyzer, S3 public access block, budget with its alerts, tags. No VPC, NAT gateway or Config recorder. GuardDuty is on through the enrollment of the organization, not the baseline |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
 
 ## Not checked
 
 | What | How to check |
 | --- | --- |
-| AFT with a landing zone without Config. AWS documents disagree: [ADR 0012](adr/0012-control-tower-without-config.md) | Steps 4 and 5 of the [first deployment](runbooks/first-deployment.md). The plan works: 386 resources to create in the four accounts. It does not test this |
-| AFT with the audit account outside the OU of the log archive. The landing zone was created that way | The same steps |
-| The region limit in the new accounts, and the limits of `Nonprod` | The test account. The role used in the checks is exempt from the region limit, and `Nonprod` is empty |
-| AFT 1.25.0 without a VPC, end to end | One test account |
+| An account from AFT with a VPC | A second pull request for the test account |
+| Changing an account, or removing its request, by pull request | The same account. A second run with no changes was not checked either |
+| The IMDSv2 limit on `Nonprod` | An account there with a VPC: without one, the dry run stops before the policy |
+| The region limit of `Nonprod`, the log archive and AFT management | A role that the policies do not exempt. Here a policy on the root also refuses other regions, so the error must name the policy of the OU |
 | Service control policies do not block normal work | A day in a sandbox account. Simulated only: the baseline and main lab calls pass in the three regions |
 | Quarantine and MTU with real packets | [Lab](../lab/README.md) with `--quarantine`; MTU has no test yet |
 | Lab routes and isolation in São Paulo | Lab there |

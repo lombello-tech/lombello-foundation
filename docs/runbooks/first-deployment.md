@@ -34,7 +34,7 @@ Decide from the results:
 | Roles named `AWSControlTower*` | Left by an earlier landing zone. Set `adopt_service_roles` in [`core/`](../../core/README.md) |
 | GuardDuty, anomaly monitors | Add `guardduty` or `cost_anomaly_detection` to `existing` |
 | Budgets | Keep or remove them by hand; every request creates its own budget |
-| A security account | Decide whether it becomes the audit account. With Config off it can stay where it is for the landing zone; AFT is untested. With Config on it must sit in the same OU as the log archive, directly under the root |
+| A security account | Decide whether it becomes the audit account. With Config off it can stay where it is. With Config on it must sit in the same OU as the log archive, directly under the root |
 
 ## 2. State
 
@@ -46,7 +46,7 @@ The examples use local state, for reading and planning. Before the first apply, 
 2. [`core/organization`](../../core/README.md): OUs, the log archive and AFT management accounts, and roles.
 3. `core/landing-zone` with `manage_landing_zone = false`. Review the manifest, then set it to `true`.
 4. [`core/aft`](../../core/README.md#order), after creating the four repositories. It can only be planned after step 2, because it enters all four accounts.
-5. One test account through AFT, in the OU `Nonprod`. Check the baseline. This is also the first proof that AFT works without Config: see [ADR 0012](../adr/0012-control-tower-without-config.md) for what to do if it does not.
+5. One test account through AFT, in the OU `Nonprod`. Check the baseline. It took about 10 minutes from merge to baseline here. If AFT refuses a landing zone without Config, see [ADR 0012](../adr/0012-control-tower-without-config.md).
 6. [The lab](../../lab/README.md), before any real hub.
 7. `examples/network-account`, only when two accounts need to talk.
 

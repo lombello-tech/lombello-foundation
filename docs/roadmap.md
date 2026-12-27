@@ -11,7 +11,7 @@ In order. Each item says what finishes it.
 5. **Chile check**: opted in, with zones and missing services listed. Left: latency, NAT gateway, then the lab there. Done when [regions](regions.md) has measured numbers.
 6. **[Core](../core/README.md)**: OUs with guardrails, the log archive and AFT management accounts, and roles. Done.
 7. **Landing zone 4.0** without AWS Config, in the same folder. Done: active, without drift.
-8. **AFT**, with one test account from request to baseline. Also decides whether [ADR 0012](adr/0012-control-tower-without-config.md) holds.
+8. **AFT**, with one test account from request to baseline. Done: [ADR 0012](adr/0012-control-tower-without-config.md) holds. Left: an account with a VPC.
 
 ## Then: a complete network
 
@@ -33,4 +33,4 @@ In order. Each item says what finishes it.
 
 ## Open decisions
 
-- What to do if AFT refuses a landing zone without Config. See [ADR 0012](adr/0012-control-tower-without-config.md).
+- Which account manages service control policies and Identity Center. Today both are managed from the management account. AWS lets a member account do most of it.
