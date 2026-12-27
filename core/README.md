@@ -1,6 +1,6 @@
 # Core
 
-The permanent part of the organization: the accounts, OUs and roles that Control Tower and AFT need, the landing zone and AFT. AWS Config stays off. [ADR 0012](../docs/adr/0012-control-tower-without-config.md) says why, and what is not proven.
+The permanent part of the organization: the accounts, OUs and roles that Control Tower and AFT need, the landing zone and AFT. AWS Config stays off. [ADR 0012](../docs/adr/0012-control-tower-without-config.md) says why, and what a real run showed.
 
 | Folder | Creates |
 | --- | --- |
@@ -8,7 +8,7 @@ The permanent part of the organization: the accounts, OUs and roles that Control
 | `landing-zone/` | Landing zone 4.0 with every integration off, and one control on each workload OU |
 | `aft/` | Account Factory for Terraform 1.25.0, without a VPC |
 
-All run in the management account. The first two were applied once, on 26 December 2026: see [validation status](../docs/validation-status.md). `aft/` was only planned.
+All run in the management account. Each was applied once, on 26 December 2026: see [validation status](../docs/validation-status.md).
 
 Only `aft/` has a fixed charge: [five KMS keys](../docs/costs.md#what-the-permanent-foundation-costs). The new accounts still follow the settings of the organization, and some charge by use: GuardDuty with automatic enrollment, and Inspector unless you set `disable_inspector`.
 
@@ -51,8 +51,10 @@ Each step ends with a plan that a person reads and applies.
 6. Set `manage_landing_zone = true`, plan and apply. It took 13 minutes here. Control Tower also creates a Service Catalog portfolio for Account Factory, which this project does not use.
 7. Create the [four AFT repositories](../aft/README.md), each with a first commit in `main`. Make at least the one with the requests private: it has the e-mails of the accounts. On GitHub Free, a private repository cannot require a pull request, so anyone who can write to it can create accounts.
 8. In `core/aft/`, put the output `account_ids` of step 2 and `github_organization` in `terraform.tfvars`. Plan and apply, with credentials valid for at least an hour. The apply also runs a CodeBuild job in the AFT management account. A new account can have a low limit of builds; if the job fails, plan and apply again.
-9. Authorize the connection `ct-aft-github-connection` by hand, in the AFT management account: Developer Tools, Settings, Connections. Give it only the four repositories. Then release the two `ct-aft-*` pipelines, which fail before this.
-10. Request one test account. See the [first deployment](../docs/runbooks/first-deployment.md).
+9. Authorize the connection `ct-aft-github-connection` by hand, in the AFT management account: Developer Tools, Settings, Connections. This has two parts: authorize AWS for your GitHub user, and **install** the app "AWS Connector for GitHub" in the GitHub organization, only for the four repositories. The app asks for write access to code and administration in them, and to webhooks and self-hosted runners of the organization.
+
+   Without the second part the console can still show the connection as `Available`, and a pipeline then fails with `No Branch [main] found` on a private repository. Check in GitHub, under Settings, GitHub Apps. Then release the two `ct-aft-*` pipelines, which fail before this.
+10. Request one test account. See the [first deployment](../docs/runbooks/first-deployment.md). AFT reads its queue every five minutes, so nothing happens at first. The new account has no Identity Center access: with `organizations`, the `SSOUser*` fields of the request created no user and no assignment here. Give access separately.
 
 `allowed_regions` must include every region in `governed_regions`. A policy on the root can still deny one of them.
 

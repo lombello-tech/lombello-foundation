@@ -1,6 +1,6 @@
 # 0003. AFT without a VPC
 
-Date: 2026-12-26. Status: accepted, not yet deployed.
+Date: 2026-12-26. Status: accepted, deployed on the same day.
 
 ## Context
 
