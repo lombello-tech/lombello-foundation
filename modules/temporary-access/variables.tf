@@ -85,7 +85,7 @@ variable "notification_topic_arn" {
 }
 
 variable "messages" {
-  description = "Text of each e-mail. Use {target}, {reason}, {url}, {until} and {minutes}; in swept, only {removed}; in unfinished, only {status}, {runbook} and {url}. The requester writes the reason: keep it after the link and say whose words they are."
+  description = "Text of each e-mail. Use {target}, {reason}, {url}, {until} and {minutes}; in swept, only {removed}; in unfinished, only {status}, {runbook} and {url}, and each line arrives in quotes, without the empty ones. The requester writes the reason: keep it after the link and say whose words they are."
   type = object({
     requested = optional(object({ subject = string, body = string }), {
       subject = "Open access to {target}?"
