@@ -14,6 +14,10 @@ class NotFound(Exception):
     pass
 
 
+class Conflict(Exception):
+    pass
+
+
 def minutes_ago(minutes):
     return datetime.now(timezone.utc) - timedelta(minutes=minutes)
 
@@ -23,7 +27,7 @@ class Store:
 
     def __init__(self, members, gone=()):
         self.members, self.gone = members, gone
-        self.exceptions = mock.Mock(ResourceNotFoundException=NotFound)
+        self.exceptions = mock.Mock(ResourceNotFoundException=NotFound, ConflictException=Conflict)
         self.created = []
 
     def get_paginator(self, _):
@@ -35,6 +39,8 @@ class Store:
             yield {"GroupMemberships": rows[i : i + 2]}
 
     def create_group_membership(self, **request):
+        if self.members.get(request["GroupId"]):
+            raise Conflict
         self.created.append(request)
 
     def delete_group_membership(self, IdentityStoreId, MembershipId):  # noqa: N803
@@ -58,6 +64,12 @@ class Membership(unittest.TestCase):
         store = Store({})
         self.run_with("grant", store)
         self.assertEqual(store.created, [{"IdentityStoreId": "d-1", "GroupId": "g-dev", "MemberId": {"UserId": "u"}}])
+
+    def test_a_second_approval_does_not_fail_and_close_the_first(self):
+        # A failed grant goes to the revoke step, which empties the group for both requests.
+        store = Store({"g-dev": [{"MembershipId": "first"}]})
+        self.run_with("grant", store)
+        self.assertEqual((store.created, store.members), ([], {"g-dev": [{"MembershipId": "first"}]}))
 
     def test_revoke_empties_only_the_target_group(self):
         store = Store({"g-dev": [{"MembershipId": str(i)} for i in range(5)], "g-sandbox": [{"MembershipId": "s"}]})
