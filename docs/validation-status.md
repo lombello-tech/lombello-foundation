@@ -1,6 +1,6 @@
 # Validation status
 
-Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and the delegation to the audit account. AFT and its one test account were tested, then removed. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
+Last update: 2026-12-31. On AWS there are the state bucket, the sandbox (OU, account and baseline) and [`core/`](../core/README.md): three OUs, two accounts, the landing zone and the delegation to the audit account. AFT and its one test account were tested, then removed. The first lab ran for minutes and was destroyed. Nothing on Cloudflare.
 
 ## Checked offline
 
@@ -46,6 +46,7 @@ Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, acc
 | The baseline in an account from AFT | Read back in us-east-1 and sa-east-1: IMDSv2 and EBS encryption by default, access analyzer, S3 public access block, budget with its alerts, tags. No VPC, NAT gateway or Config recorder. GuardDuty is on through the enrollment of the organization, not the baseline |
 | AFT is removed completely | Destroyed: 386 resources, no errors. The four accounts were then searched in us-east-1 and sa-east-1, except Parameter Store in the management account, where the read was denied. A state machine and a role that an AFT pipeline had created were left, and we deleted them by hand. Five keys wait 30 days. The landing zone is active and without drift, and the other folders plan no changes |
 | The lab is removed completely | Destroyed; instances, volumes, interfaces, VPCs, gateways and addresses compared with a list made before |
+| Prices of a `t4g.nano`, a gp3 disk and Transit Gateway traffic in us-east-1 | Cost Explorer, five days after the first lab: each amount is the price in `costs/prices.json` times the quantity used. US$ 0.002 in total, with no credit applied. Still marked as an estimate by AWS. No lab charge on the four days after it |
 | [Temporary access](adr/0014-temporary-access.md), in a sandbox account | An Identity Center role works as approver, from a phone. Approved: opened, and closed by itself after 15 minutes; then a new credential was refused. Rejected and expired: the step that gives access did not run. Canceled while open: closed in 4 seconds. A request that failed also closed the access. Two approved requests ended at the deadline of the first. The requester was refused when approving, canceling, choosing another version or runbook, and entering the group. A rejection ends the runbook as `Failed`, an expiry as `TimedOut`. A target of `unattended_targets` opened in seconds without an approval and closed by itself |
 | Temporary access as the only way to administer an account | Three more accounts, the management account included. In each one: a request was approved, and with no permanent administrator left in the account a new credential worked while the access was open. After it closed, a new credential was refused. With the permanent access to the management account gone, the next request still opened |
 | The second lock of temporary access | A person was put in the sandbox group by hand, with no request to take them out. The entry started the lock, which removed them 18 minutes later. A new credential worked before that and was refused after. A lock started 4 minutes earlier left the membership alone, because it was not 15 minutes old yet |
@@ -65,5 +66,6 @@ Last update: 2026-12-27. On AWS there are the state bucket, the sandbox (OU, acc
 | Chile: latency, NAT gateway price, a running lab | [Regions](regions.md) |
 | SSM without NAT, on dual-stack and IPv6-only hosts | Lab |
 | Cloudflare Tunnel, WARP and Mesh | [Test plan](cloudflare-test-plan.md) |
-| Prices against a bill | When the bill shows the first lab |
+| The hourly price of a Transit Gateway attachment | The closed bill for December. The first lab had three attachments for about 12 minutes, and AWS bills a partial hour as a full one, so US$ 0.15 to 0.30 is expected. Five days later the bill shows their traffic but no hours. A missing line is not a price of zero |
+| Other prices, and those of Chile and São Paulo | A bill that has them |
 | OpenTofu | Not tested |

@@ -20,7 +20,7 @@ The lab ran once, in N. Virginia, on 26 December 2026.
 | Created | 87 resources in 4 minutes: a hub, VPCs and test hosts |
 | Tested | 15 of 15 traffic tests as expected. Prod and nonprod did not reach each other, and both reached shared |
 | Destroyed | All 87. The account matched the list made before the run |
-| Cost | US$ 0.17 to 0.35, estimated. Not yet compared with a bill |
+| Cost | US$ 0.17 to 0.35, estimated. The bill on 31 December shows US$ 0.002, for hosts and disks. It does not show the Transit Gateway hours yet, which are most of the estimate |
 
 ![Overview: a pull request asks AFT for an account, whose VPC waits in quarantine. Prod, shared and nonprod VPCs stand on one Transit Gateway hub. Shared reaches both. Prod and nonprod never connect.](assets/overview.svg)
 
