@@ -38,7 +38,7 @@ The hub is optional. By default each account has its own VPC, with no hourly cha
 | Workload policies and access managed from the audit account | ✓ | |
 | Quarantine, and sharing the hub between accounts | | ✓ |
 | Lab in Chile and São Paulo | | ✓ |
-| Administrator access on request, with an approval | | ✓ |
+| Administrator access on request, with an approval | ✓ | |
 
 Offline means `terraform test` with a mocked AWS. Details and gaps: [validation status](docs/validation-status.md).
 
