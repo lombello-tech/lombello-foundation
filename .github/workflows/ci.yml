@@ -30,3 +30,7 @@ jobs:
       - run: scripts/check.sh "$GROUP"
         env:
           GROUP: ${{ matrix.group }}
+          # tflint downloads its AWS plugin through the GitHub API. Without a token,
+          # the call falls under the limit shared by every runner on the same IP.
+          # This is the job's own token, which can only read this repository.
+          GITHUB_TOKEN: ${{ matrix.group == 'static' && github.token || '' }}
